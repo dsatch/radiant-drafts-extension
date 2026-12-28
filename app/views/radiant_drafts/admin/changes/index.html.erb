@@ -1,0 +1,39 @@
+<% words = "radiant_drafts" %>
+<% @page_title = t("#{words}.title") + " - " + default_page_title %>
+<%= render "radiant_drafts/admin/changes/style" %>
+
+<div class="changes">
+  <h1><%= t("#{words}.title") %></h1>
+  <p class="soft"><%= t("#{words}.about") %></p>
+
+  <% [["waiting", @waiting], ["later", @later], ["decided", @decided]].each do |name, changes| %>
+    <% next if changes.empty? && name != "waiting" %>
+    <h2 id="<%= name %>"><%= t("#{words}.lists.#{name}") %></h2>
+    <% if changes.empty? %>
+      <p><%= t("#{words}.none") %></p>
+    <% else %>
+      <div class="scroll">
+        <table class="index">
+          <thead>
+            <tr>
+              <th class="name"><%= t("#{words}.columns.page") %></th>
+              <th><%= t("#{words}.columns.author") %></th>
+              <th><%= t("#{words}.columns.#{name}") %></th>
+              <th><%= t("#{words}.columns.state") %></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% changes.each do |change| %>
+              <tr id="change_<%= change.id %>">
+                <td class="name"><%= link_to change.page.title, admin_change_path(change) %><br><span class="soft"><%= change.page.path %></span></td>
+                <td><%= change.author_name %></td>
+                <td><%= drafts_when(name == "waiting" ? change.sent_at : name == "later" ? change.updated_at : change.undone_at || change.decided_at) %></td>
+                <td><%= drafts_state(change) %></td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% end %>
+  <% end %>
+</div>

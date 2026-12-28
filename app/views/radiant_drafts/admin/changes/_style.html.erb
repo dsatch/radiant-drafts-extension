@@ -1,0 +1,34 @@
+<%# Radiant gives most screens its edit form's grey, which is hard to read on. %>
+<% body_classes.delete("reversed") %>
+<style>
+  body:has(.changes) { background-color: #fff; }
+  .changes { max-width: 72em; line-height: 1.5; }
+  .changes h1 { margin-bottom: 0.2em; }
+  .changes h2 { font-size: 1.1em; font-weight: bold; margin: 1.6em 0 0.5em; }
+  .changes .soft { color: #595959; }
+  .changes .scroll { overflow-x: auto; }
+  .changes table.index td { vertical-align: top; }
+  .changes .look { background: #fff8e1; border-left: 4px solid #d29a00; padding: 0.7em 1em; margin: 1em 0; }
+  .changes .look ul { margin: 0.3em 0 0; padding-left: 1.4em; list-style: disc; }
+  .changes .item { border-top: 1px solid #ddd; padding: 0.8em 0; }
+  .changes .text { background: #f5f3ea; border: 1px solid #d8d5cc; padding: 0.7em 0.9em; font-family: Menlo, Consolas, monospace; font-size: 0.95em; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere; margin-top: 0.4em; }
+  .changes ins { background: #cdeacb; color: #14431a; text-decoration: underline; }
+  .changes del { background: #f9d3cf; color: #7a130c; text-decoration: line-through; }
+  .changes .skipped { display: block; color: #595959; font-style: italic; font-family: sans-serif; }
+  .changes .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22em), 1fr)); gap: 1em; }
+  .changes .pick { display: block; border: 1px solid #aaa; padding: 0.7em; cursor: pointer; }
+  .changes .pick:has(input:checked) { border-color: #a91d14; box-shadow: inset 0 0 0 1px #a91d14; }
+  .changes details { margin: 1em 0; }
+  .changes summary { cursor: pointer; font-weight: bold; }
+  .changes iframe { width: 100%; height: 32em; border: 1px solid #999; background: #fff; margin-top: 0.5em; }
+  .changes .decide { margin: 1.5em 0; display: flex; flex-wrap: wrap; gap: 0.6em; align-items: center; }
+  .changes .decide form { margin: 0; }
+  .changes .views { display: flex; flex-wrap: wrap; gap: 0.5em 1.2em; margin: 1.2em 0 0.4em; border: 0; padding: 0; }
+  .changes .side { display: none; }
+  .changes:has(#view_side:checked) .side { display: grid; }
+  .changes:has(#view_side:checked) .marked { display: none; }
+  .changes .preview { display: none; }
+  .changes:has(#view_preview:checked) .preview { display: block; }
+  .changes:has(#view_preview:checked) .items { display: none; }
+  .changes textarea { width: 100%; max-width: 45em; box-sizing: border-box; display: block; margin: 0.4em 0; }
+</style>

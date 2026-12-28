@@ -1,0 +1,56 @@
+module RadiantDrafts
+  # What somebody approving a change should look at closely: things in it that
+  # do more than change words. It points them out, and can't be relied on to
+  # find everything.
+  class CloserLook
+    RADIUS_TAGS = Radius::Scanner.new.scanner_regex("r")
+    ADDRESS = %r{(?:https?:)?//([\w.-]+\.[a-z]{2,}|localhost)(?::\d+)?}i
+    FINDS = {
+      scripts: %r{<script\b|javascript:|<[^>]*\son[a-z]+\s*=}i,
+      forms: /<form\b/i,
+      embedded: /<(?:iframe|object|embed|base|link|meta)\b/i
+    }.freeze
+
+    def initialize(merge)
+      @merge = merge
+      @live, @result = merge.live, merge.result
+    end
+
+    # [[:links, "example.org"], [:address, "/old", "/new"], ...]
+    def findings
+      kinds = FINDS.filter_map { |kind, pattern| [kind] if more?(pattern) }
+      kinds << [:tags, new_ones(RADIUS_TAGS).join("  ")] if new_ones(RADIUS_TAGS).any?
+      kinds << [:links, new_hosts.join(", ")] if new_hosts.any?
+      kinds << [:address] if altered?("slug")
+      kinds << [:type] if altered?("class_name")
+      kinds << [:off_site] if @live["status_id"] == published && @result["status_id"] != published
+      kinds << [:on_site] if @live["status_id"] != published && @result["status_id"] == published
+      gone = (@live.keys - @result.keys).map { @live[_1]["name"] }
+      kinds << [:removed, gone.join(", ")] if gone.any?
+      kinds
+    end
+
+    private
+
+    def published = Status[:published].id
+    def altered?(key) = @live[key] != @result[key]
+
+    def before = @before ||= @merge.taken.map { text(@live[_1]) }.join("\n")
+    def after = @after ||= @merge.taken.map { text(@result[_1]) }.join("\n")
+    def text(item) = item.is_a?(Hash) ? item.values.grep(String).join("\n") : item.to_s
+
+    def more?(pattern) = (matching(after, pattern) - matching(before, pattern)).any?
+
+    # Whole scripts, as altering what's inside one matters as well.
+    def matching(text, pattern)
+      return text.scan(/<[^>]*>?/).grep(pattern) unless pattern == FINDS[:scripts]
+
+      text.scan(%r{<script\b.*?(?:</script>|\z)|<[^>]*>?|javascript:[^\s"'<>]*}mi).grep(pattern)
+    end
+
+    def new_ones(pattern) = found(after, pattern).tally.reject { |tag, count| found(before, pattern).count(tag) >= count }.keys
+    def found(text, pattern) = text.gsub(pattern).to_a
+    def new_hosts = (hosts(after) - hosts(before))
+    def hosts(text) = text.scan(ADDRESS).flatten.map(&:downcase).uniq
+  end
+end

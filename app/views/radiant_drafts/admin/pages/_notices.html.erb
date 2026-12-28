@@ -1,0 +1,42 @@
+<% if @page.persisted? && controller.is_a?(RadiantDrafts::ChangesToPages) %>
+  <% words = "radiant_drafts.form" %>
+  <%= hidden_field_tag :drafts_base, drafts_base, id: nil %>
+  <style>
+    .drafts-notice { background: #fff8e1; color: #2b2b2b; border-left: 4px solid #d29a00; padding: 0.7em 1em; margin: 0 0 1em; line-height: 1.5; }
+    .drafts-notice a { color: #a91d14; }
+    .drafts-notice pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 15em; overflow-y: auto; background: #fff; padding: 0.6em; margin: 0.4em 0 0; }
+  </style>
+  <% if @drafts_change %>
+    <%= hidden_field_tag :drafts_change, @drafts_change.id, id: nil %>
+    <% index = 100_000 %>
+    <% (@drafts_removed || {}).each do |name, records| %>
+      <% records.each do |record| %>
+        <%= hidden_field_tag "page[#{name}_attributes][#{index += 1}][id]", record.id, id: nil %>
+        <%= hidden_field_tag "page[#{name}_attributes][#{index}][_destroy]", "1", id: nil %>
+      <% end %>
+    <% end %>
+    <%# Radiant's own buttons save the live page. %>
+    <style>#edit_page .buttons:not(.drafts), #edit_page .updated_line { display: none; }</style>
+    <div class="drafts-notice" id="editing_change">
+      <strong><%= t(@drafts_change.by?(current_user) ? "#{words}.editing_own" : "#{words}.editing", name: @drafts_change.author_name) %></strong>
+      <%= t("#{words}.not_live") %>
+      <% if @drafts_clashes.present? %>
+        <p><%= t("#{words}.clashes") %></p>
+        <% @drafts_clashes.each do |key, item| %>
+          <details open>
+            <summary><%= t("#{words}.now", name: drafts_label(key, item)) %></summary>
+            <pre><%= item.nil? ? t("radiant_drafts.taken_off") : drafts_text(key, item) %></pre>
+          </details>
+        <% end %>
+      <% end %>
+    </div>
+  <% else %>
+    <% @page.suggested_changes.undecided.order(:id).each do |change| %>
+      <% next if change.later? && !change.by?(current_user) %>
+      <div class="drafts-notice">
+        <%= t(change.by?(current_user) ? "#{words}.#{change.state}_own" : "#{words}.waiting", name: change.author_name) %>
+        <% if change.by?(current_user) || RadiantDrafts.approver?(current_user) %><%= link_to t("#{words}.see"), admin_change_path(change) %><% end %>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>
