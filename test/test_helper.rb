@@ -17,12 +17,15 @@ load File.join(radiant, "db/schema.rb")
 # Loading the schema records the extensions' migrations as run too, once
 # Radiant's schema is newer than them; take theirs back off, so they run.
 schema_migrations = ActiveRecord::SchemaMigration.new(ActiveRecord::Base.connection_pool)
-[RadiantReader, RadiantPageReaderGroupPermissions, RadiantDrafts].each do |extension|
+[RadiantReader, RadiantPageReaderGroupPermissions, RadiantClipped, RadiantSnippets, RadiantDrafts].each do |extension|
   migrations = ActiveRecord::MigrationContext.new(extension::Engine.root.join("db/migrate").to_s)
   migrations.migrations.each { schema_migrations.delete_version(_1.version.to_s) }
   migrations.migrate
 end
-Page.reset_column_information
+[Page, User].each(&:reset_column_information)
+ActiveStorage::Blob.services = ActiveStorage::Service::Registry.new({ test: { service: "Disk", root: "#{database_dir}/storage" } })
+ActiveStorage::Blob.service = ActiveStorage::Blob.services.fetch(:test)
+ActionMailer::Base.delivery_method = :test
 
 require "rails/test_help"
 require "minitest/mock"
@@ -49,6 +52,14 @@ module DraftsTests
     record
   end
 
+  def asset(title)
+    file = ActionDispatch::Http::UploadedFile.new(tempfile: Tempfile.new.tap { _1.write("words") && _1.rewind }, filename: "#{title.parameterize}.txt", type: "text/plain")
+    RadiantClipped::Asset.create!(upload: file, title: title)
+  end
+
+  # Who has to ask.
+  def asking(who) = Radiant::Config[RadiantDrafts::WHO_ASKS] = who
+
   def snapshot(page) = RadiantDrafts::Snapshot.of(Page.find(page.id))
 
   # A change as the form would make it, with the page's items altered.
@@ -61,6 +72,8 @@ module DraftsTests
   def body(page, part = "body") = Page.find(page.id).parts.find_by(name: part)&.content
 end
 ActiveSupport::TestCase.include DraftsTests
+require "active_support/testing/constant_stubbing"
+ActiveSupport::TestCase.include ActiveSupport::Testing::ConstantStubbing
 
 class ActionDispatch::IntegrationTest
   def sign_in(user)

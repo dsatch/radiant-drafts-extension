@@ -37,7 +37,7 @@ module RadiantDrafts
 
     def before = @before ||= @merge.taken.map { text(@live[_1]) }.join("\n")
     def after = @after ||= @merge.taken.map { text(@result[_1]) }.join("\n")
-    def text(item) = item.is_a?(Hash) ? item.values.grep(String).join("\n") : item.to_s
+    def text(item) = item.is_a?(Hash) ? item.values.grep(String).join("\n") : (item unless item.is_a?(Array)).to_s
 
     def more?(pattern) = (matching(after, pattern) - matching(before, pattern)).any?
 

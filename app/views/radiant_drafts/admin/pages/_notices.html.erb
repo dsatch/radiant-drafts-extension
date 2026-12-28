@@ -31,11 +31,15 @@
       <% end %>
     </div>
   <% else %>
+    <% if drafts_only? %>
+      <style>#edit_page .buttons:not(.drafts) { display: none; }</style>
+      <div class="drafts-notice" id="has_to_ask"><%= t("#{words}.has_to_ask") %></div>
+    <% end %>
     <% @page.suggested_changes.undecided.order(:id).each do |change| %>
       <% next if change.later? && !change.by?(current_user) %>
       <div class="drafts-notice">
         <%= t(change.by?(current_user) ? "#{words}.#{change.state}_own" : "#{words}.waiting", name: change.author_name) %>
-        <% if change.by?(current_user) || RadiantDrafts.approver?(current_user) %><%= link_to t("#{words}.see"), admin_change_path(change) %><% end %>
+        <% if change.by?(current_user) || RadiantDrafts.can_decide?(current_user, @page) %><%= link_to t("#{words}.see"), admin_change_path(change) %><% end %>
       </div>
     <% end %>
   <% end %>

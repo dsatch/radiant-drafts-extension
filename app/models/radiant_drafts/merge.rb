@@ -38,6 +38,6 @@ module RadiantDrafts
     private
 
     # Details are always there, even when they're empty.
-    def blanks = Snapshot::DETAILS.intersection(taken).select { @wanted[_1].nil? }.to_h { [_1, nil] }
+    def blanks = taken.select { Snapshot.detail?(_1) && @wanted[_1].nil? }.to_h { [_1, nil] }
   end
 end

@@ -7,7 +7,9 @@ module RadiantDrafts
   module ChangesToPages
     extend ActiveSupport::Concern
 
-    prepended { helper_method :drafts_base }
+    include Notices
+
+    prepended { helper_method :drafts_base, :drafts_only? }
 
     def edit
       open_change if params[:change]
@@ -17,12 +19,43 @@ module RadiantDrafts
     # A form that has a change open never saves the live page, whichever button
     # was pressed.
     def update
-      return super unless params[:drafts].present? || params[:drafts_change].present?
+      return keep_change if params[:drafts].present? || params[:drafts_change].present?
+      return super unless Current.asker
 
-      keep_change
+      # Their form has no buttons that save the live page, but Return in one
+      # of its boxes does.
+      return drafts_api_refused || keep_change if drafts_only?
+      return super unless sent_on_site?
+
+      model.assign_attributes(SentPage.new(params[:page], model, Snapshot.of(model)).attributes)
+      refuse_change("not_on_site_yet")
+    end
+
+    # A page made by somebody who has to ask starts as a draft (Guard), and
+    # opens again so that they can send it.
+    def create
+      return super unless Current.asker && sent_on_site?
+
+      params[:continue] ||= "1"
+      super
+      flash[:notice] = t("radiant_drafts.said.began_as_draft") if model.persisted?
     end
 
     private
+
+    # Whether this page can only be changed by asking.
+    def drafts_only? = !!Current.asker && model.persisted? && Guard.on_site?(model.status_id_in_database)
+
+    def sent_on_site?
+      status = params.dig(:page, :status_id)
+      status.present? && Guard.on_site?(status.to_i)
+    end
+
+    def drafts_api_refused
+      return if request.format.nil? || !%i[xml json].include?(request.format.symbol)
+
+      Guard.refuse
+    end
 
     # The page as it is now, for a form that's just been opened, or as it was
     # when a form that's come back was.
@@ -64,7 +97,9 @@ module RadiantDrafts
       return refuse_change("nothing_changed") if Merge.new(base: base, live: live, wanted: wanted).changed.empty?
 
       change = @drafts_change || Change.new(page: ::Page.find(model.id), author: current_user, author_name: current_user.name)
+      sent_before = change.waiting?
       save_change(change, base, wanted)
+      tell_approvers(change) if change.waiting? && !sent_before
       redirect_to admin_change_path(change), status: :see_other, notice: t("radiant_drafts.said.#{!change.by?(current_user) ? 'edited' : change.waiting? ? 'sent' : 'later'}")
     rescue ActiveRecord::RecordInvalid
       take_out_removed

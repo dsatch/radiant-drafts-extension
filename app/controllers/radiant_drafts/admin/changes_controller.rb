@@ -2,6 +2,8 @@ module RadiantDrafts
   module Admin
     # The Changes tab.
     class ChangesController < ::ApplicationController
+      include Notices
+
       before_action :not_kept
       before_action :find_change, except: :index
       before_action :require_approver, only: %i[approve decline undo put_back]
@@ -52,7 +54,7 @@ module RadiantDrafts
       def send_for_approval
         return head(:forbidden) unless @change.by?(current_user)
 
-        @change.send_for_approval
+        tell_approvers(@change) if @change.send_for_approval
         said "sent"
       end
 
@@ -63,7 +65,11 @@ module RadiantDrafts
         said "taken_back"
       end
 
-      def approve = said(@change.approve(current_user, seen: params[:seen], choices: choices) ? "approved" : "kept_live")
+      def approve
+        approved = @change.approve(current_user, seen: params[:seen], choices: choices)
+        tell_author(@change)
+        said(approved ? "approved" : "kept_live")
+      end
 
       def put_back
         @change.undo(current_user, seen: params[:seen], choices: choices)
@@ -72,6 +78,7 @@ module RadiantDrafts
 
       def decline
         @change.decline(current_user, params[:decision].to_s.strip)
+        tell_author(@change)
         said "declined"
       end
 
@@ -86,7 +93,7 @@ module RadiantDrafts
 
       def not_kept = response.headers["Cache-Control"] = "no-store"
       def find_change = @change = Change.visible_to(current_user).find(params[:id])
-      def require_approver = (head(:forbidden) unless RadiantDrafts.approver?(current_user))
+      def require_approver = (head(:forbidden) unless RadiantDrafts.can_decide?(current_user, @change.page))
       def choices = params[:choices].is_a?(ActionController::Parameters) ? params[:choices].to_unsafe_h : {}
       def said(what) = redirect_to(admin_change_path(@change), status: :see_other, notice: t("radiant_drafts.said.#{what}"))
       def made = Merge.new(base: @change.before, live: @change.before, wanted: @change.after)
@@ -99,12 +106,22 @@ module RadiantDrafts
       def draw(merge)
         page = ::Page.find(@change.page_id)
         live, result = Snapshot.of(page), merge.result
+        attach(page, result[Snapshot::FILES]) if live[Snapshot::FILES] != result[Snapshot::FILES]
         page = page.becomes(::Page.descendant_class(result["class_name"])) if result["class_name"] != live["class_name"]
         Snapshot.apply(page, live, result)
         page.published_at ||= Time.current
         page.pagination_parameters = { page: 1, per_page: 50 }
         page.process(request, response)
         self.response_body = response.body
+      end
+
+      # Tags find a page's files in the database, so they're put there while
+      # the page is drawn.
+      def attach(page, ids)
+        page.page_attachments.klass.where(page_id: page.id).delete_all
+        rows = Array(ids).each_with_index.map { |id, i| { page_id: page.id, asset_id: id, position: i + 1 } }
+        page.page_attachments.klass.insert_all(rows) if rows.any?
+        page.page_attachments.reset
       end
 
       # The page has somebody else's words in it, shown to somebody who's

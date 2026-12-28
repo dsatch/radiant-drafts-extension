@@ -12,6 +12,7 @@ module RadiantDrafts
       sent = @params.slice(*Snapshot::DETAILS)
       sent.delete("published_at") if same_day?(sent["published_at"])
       Snapshot::RECORDS.each_value { |records| sent["#{records}_attributes"] = records_sent(records) }
+      sent["page_attachments_attributes"] = files_sent if Snapshot.files?(@page)
       sent.compact
     end
 
@@ -24,6 +25,17 @@ module RadiantDrafts
       Time.zone.parse(sent)&.to_date == Time.zone.parse(@base["published_at"]).to_date
     rescue ArgumentError
       false
+    end
+
+    def files_sent
+      sent = @params["page_attachments_attributes"] or return
+      ids = @page.page_attachments.map { _1.id.to_s }
+      (sent.is_a?(Hash) ? sent.values : sent).filter_map do |file|
+        file = file.slice("id", "asset_id", "position", "_destroy")
+        next file if ids.include?(file["id"].to_s)
+
+        file.except("id", "_destroy") unless file["_destroy"] == "1"
+      end
     end
 
     # A part removed from the page since its form was opened is sent as a new

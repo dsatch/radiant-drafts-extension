@@ -25,18 +25,27 @@ module RadiantDrafts
     scope :waiting, -> { where(state: "waiting") }
     scope :decided, -> { where(state: DECIDED) }
 
-    # People see their own. Somebody who can approve sees all that were sent.
+    # People see their own. Somebody who can approve also sees those that were
+    # sent, for the pages they can edit.
     scope :visible_to, ->(user) {
       own = where(author_id: user.id)
-      RadiantDrafts.approver?(user) ? own.or(where.not(state: "later")) : own
+      next own unless RadiantDrafts.approver?(user)
+
+      sent = where.not(state: "later")
+      sent = sent.where(page_id: decidable_pages(sent, user)) if RadiantDrafts.limited?(user)
+      own.or(sent)
     }
+
+    def self.decidable_pages(changes, user)
+      ::Page.where(id: changes.distinct.pluck(:page_id)).select { RadiantDrafts.can_edit?(user, _1) }.map(&:id)
+    end
 
     OPEN.each { |name| define_method(:"#{name}?") { state == name } }
     DECIDED.each { |name| define_method(:"#{name}?") { state == name } }
 
     def open? = OPEN.include?(state)
     def by?(user) = author_id.present? && author_id == user&.id
-    def editable_by?(user) = open? && (by?(user) || (waiting? && RadiantDrafts.approver?(user)))
+    def editable_by?(user) = open? && (by?(user) || (waiting? && RadiantDrafts.can_decide?(user, page)))
 
     def merge(choices = {}) = Merge.new(base: base, live: Snapshot.of(page), wanted: wanted, choices: choices)
 
@@ -55,7 +64,7 @@ module RadiantDrafts
     # Puts the change on the site. False when the live page was chosen for
     # everything, so there was nothing to put there.
     def approve(user, seen:, choices: {})
-      decide(seen, choices, :merge) do |merge|
+      decide(user, seen, choices, :merge) do |merge|
         decided = { decided_by_name: user.name, decided_at: Time.current }
         if merge.taken.empty?
           update!(state: "declined", decision: I18n.t("radiant_drafts.kept_live"), **decided)
@@ -77,7 +86,7 @@ module RadiantDrafts
     end
 
     def undo(user, seen:, choices: {})
-      decide(seen, choices, :undo_merge) do |merge|
+      decide(user, seen, choices, :undo_merge) do |merge|
         refuse(:nothing_to_undo) if merge.taken.empty?
         save_page(merge)
         update!(state: "undone", undone_by_name: user.name, undone_at: Time.current)
@@ -88,7 +97,7 @@ module RadiantDrafts
 
     # Everything a decision needs to be sure of, with the page and the change
     # held still while it's made.
-    def decide(seen, choices, kind)
+    def decide(user, seen, choices, kind)
       transaction do
         ::Page.lock.find(page_id)
         lock!
@@ -96,6 +105,7 @@ module RadiantDrafts
         merge = public_send(kind, choices)
         refuse(:changed_since) unless ActiveSupport::SecurityUtils.secure_compare(merge.fingerprint, seen.to_s)
         refuse(:choose) if merge.unresolved.any?
+        refuse(:too_much) unless Reach.new(user, merge).allowed?
         yield merge
       end
     end

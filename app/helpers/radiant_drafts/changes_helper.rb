@@ -3,7 +3,7 @@ module RadiantDrafts
     TAGS = { gone: :del, added: :ins }.freeze
 
     def drafts_label(key, item = nil)
-      return t("radiant_drafts.details.#{key}") if Snapshot::DETAILS.include?(key)
+      return t("radiant_drafts.details.#{key}") if Snapshot.detail?(key)
 
       kind, name = key.split(":", 2)
       t("radiant_drafts.#{kind}", name: item&.dig("name") || name.split("\t").first)
@@ -16,8 +16,15 @@ module RadiantDrafts
       when "status_id" then Status.find(item)&.name.to_s
       when "class_name" then ::Page.descendants.find { _1.name == item }&.display_name || t("select.normal")
       when "published_at" then item ? l(Time.zone.parse(item), format: :long) : ""
+      when Snapshot::FILES then drafts_files(item)
       else item.is_a?(Hash) ? drafts_record(item) : item.to_s
       end
+    end
+
+    # One to a line, so that they're compared one by one.
+    def drafts_files(ids)
+      files = RadiantClipped::Asset.where(id: ids).index_by(&:id)
+      Array(ids).map { |id| files[id] ? [files[id].title, "(#{files[id].asset_file_name})"].join(" ") : t("radiant_drafts.gone_file") }.join("\n")
     end
 
     # A part's text, and anything else about it that has a value.
@@ -34,12 +41,7 @@ module RadiantDrafts
       end)
     end
 
-    def drafts_unchanged(merge) = Snapshot::DETAILS - merge.changed
-
-    def drafts_state(change)
-      key = change.state == "approved" ? "approved" : change.state
-      t("radiant_drafts.states.#{key}")
-    end
+    def drafts_state(change) = t("radiant_drafts.states.#{change.state}")
 
     def drafts_when(time) = time ? l(time, format: :timestamp) : ""
   end

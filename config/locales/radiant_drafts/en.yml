@@ -1,6 +1,7 @@
 en:
   radiant_drafts:
     title: "Changes"
+    approves_changes: "Can approve changes"
     about: "Changes to pages that are kept apart from the site until somebody approves them."
     none: "Nothing is waiting."
     back: "Back to Changes"
@@ -23,7 +24,7 @@ en:
       undone: "Undone"
     made_by: "%{name}, %{time}"
     edited_by: "edited by %{name}"
-    edit_page: "Edit the live page"
+    edit_page: "Edit the page"
     decided_by: "By %{name}, %{time}."
     undone_by: "Undone by %{name}, %{time}."
     form:
@@ -31,7 +32,9 @@ en:
       later: "Save for later"
       send: "Send for approval"
       keep: "Save these edits"
-      covers: "These leave the live page as it is. They keep the page's words, fields, address, layout, type, status and date. Anything else on this screen, such as who can see the page, isn't included."
+      covers: "These leave the live page as it is. They keep the page's words, fields, files, address, layout, type, status and date. Anything else on this screen, such as who can see the page, isn't included."
+      has_to_ask: "Changes to this page have to be approved. Make them here, then send them. The site stays as it is until then."
+      not_on_site: "This page isn't on the site yet, so you can save it as you go. When it's ready, set its Status to Published and send it for approval."
       editing_own: "You're editing your change."
       editing: "You're editing %{name}'s change."
       not_live: "The live page stays as it is."
@@ -49,6 +52,7 @@ en:
       layout_id: "Layout"
       status_id: "Status"
       published_at: "Published on"
+      files: "Files"
     record:
       filter_id: "Filter"
     part: "Part: %{name}"
@@ -56,6 +60,7 @@ en:
     removed: "(removed)"
     added: "(new)"
     taken_off: "It isn't on the page any more."
+    gone_file: "A file that's been deleted"
     gone_layout: "A layout that's been deleted"
     look: "Look closely at"
     findings:
@@ -97,7 +102,7 @@ en:
     nothing_to_undo: "The live page has nothing left of this change to undo."
     approve: "Approve"
     approving: "Approving puts it on the site straight away."
-    waiting_help: "An administrator has to approve it."
+    waiting_help: "Somebody who can approve changes has to look at it."
     edit_first: "Edit first"
     keep_editing: "Keep editing"
     take_back: "Take it back"
@@ -120,6 +125,7 @@ en:
       declined: "Turned down. The site hasn't changed."
       undone: "Undone. The page is changed back on the site."
       discarded: "Discarded."
+      began_as_draft: "Saved as a draft, as it has to be approved before it goes on the site. When it's ready, set its Status to Published and choose Send for approval."
     refused:
       already_decided: "Somebody has already decided about this change, or taken it back."
       changed_since: "The page or the change has been altered since you opened this. Have another look, then decide."
@@ -127,4 +133,52 @@ en:
       nothing_to_undo: "There's nothing left of this change to undo."
       nothing_changed: "You haven't changed anything that a change can include."
       lost_base: "The change couldn't be kept, as this form has lost track of the page it was opened on. Copy your words, then open the page again."
+      too_much: "An administrator has to decide this one, as it changes something only they can."
+      needs_approval: "That would change the site, so it has to be approved. Edit the page and send your change for approval, or ask somebody who can approve changes."
+      not_on_site_yet: "The page has to be approved before it goes on the site. Choose Send for approval, or set its Status back to Draft to save it."
+      not_yours: "You can only delete pages you made yourself that have never been on the site. Ask somebody who can approve changes."
+      design: "Layouts, snippets, stylesheets and scripts are used all over the site, so only people who can approve changes can alter them."
+      access: "That would change who can see a page that's on the site. Ask somebody who can approve changes."
+      file: "Other pages may use that file, so only people who can approve changes can alter or delete it."
       invalid: "The page can't be saved like this: %{why}"
+    settings:
+      title: "Settings for changes"
+      save: "Save settings"
+      saved: "The settings have been saved."
+      wrong: "Those settings weren't saved. The number to keep has to be from 1 to 999."
+      who: "Who has to ask"
+      who_about: "Who has to send their changes for approval, instead of changing the site directly?"
+      choices:
+        nobody:
+          name: "Nobody"
+          about: "Everybody can still save pages as usual. Sending a change for approval is a choice."
+        limited:
+          name: "People who are neither administrators nor designers"
+          about: "This includes group admins, if you use page permissions."
+        everybody:
+          name: "Everybody who can't approve changes"
+          about: "Designers have to ask as well, and can't alter layouts, snippets, stylesheets or scripts themselves."
+      still: "People who have to ask can still make new pages. Those start as drafts, and go on the site when they're approved."
+      approvers: "Who can approve"
+      approvers_about: "Administrators, and anybody ticked “Can approve changes” on their user page. They never have to ask."
+      administrator: "(administrator)"
+      ticked: "(ticked)"
+      emails: "Emails"
+      send_emails: "Email people who can approve when a change is sent, and its author when it's decided"
+      sender: "They come from %{address}."
+      no_sender: "There's no address to send from yet. Give an administrator an email address."
+      keep: "Undoing"
+      keep_label: "Decided changes to keep for each page"
+      keep_about: "Older ones are deleted, and can't be undone or looked back at after that."
+    email:
+      note: "Their note:"
+      look: "See it here:"
+      sent:
+        subject: "A change to %{page} is waiting"
+        body: "%{name} has sent a change to “%{page}” for approval."
+      approved:
+        subject: "Your change to %{page} was approved"
+        body: "%{by} approved your change to “%{page}”. It's on the site now."
+      declined:
+        subject: "Your change to %{page} was turned down"
+        body: "%{by} turned down your change to “%{page}”. The site hasn't changed."

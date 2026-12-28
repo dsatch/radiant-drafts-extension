@@ -13,7 +13,7 @@
     <% else %>
       <%= button_tag t("#{words}.keep"), type: "submit", name: "drafts", value: "keep", class: "button" %>
     <% end %>
-    <% if @drafts_change %><%= t("or") %> <%= link_to t("cancel"), admin_change_path(@drafts_change) %><% end %>
-    <p style="margin-bottom: 0"><small style="color: #444"><%= t("#{words}.covers") %></small></p>
+    <% if @drafts_change || drafts_only? %><%= t("or") %> <%= link_to t("cancel"), @drafts_change ? admin_change_path(@drafts_change) : admin_pages_path %><% end %>
+    <p style="margin-bottom: 0"><small style="color: #444"><%= t("#{words}.#{RadiantDrafts::Current.asker && !drafts_only? && !@drafts_change ? 'not_on_site' : 'covers'}") %></small></p>
   </div>
 <% end %>

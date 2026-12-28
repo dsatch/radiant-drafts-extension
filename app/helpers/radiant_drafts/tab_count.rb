@@ -14,7 +14,7 @@ module RadiantDrafts
     def nav_tabs
       return super unless RadiantDrafts.approver?(current_user)
 
-      count = Change.waiting.count
+      count = Change.visible_to(current_user).waiting.count
       count.zero? ? super : super.map { |tab| tab.name == "Changes" ? Counted.new(tab, count) : tab }
     end
   end

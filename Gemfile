@@ -14,3 +14,12 @@ gem "rake"
 gem "radiant_page_reader_group_permissions", github: "dsatch/radiant-page_reader_group_permissions-extension", branch: "rails8"
 gem "radiant_reader", github: "dsatch/radiant-reader-extension", branch: "rails8"
 gem "radiant_layouts", github: "dsatch/radiant-share-layouts-extension", branch: "rails8"
+
+# Files attached to a page are part of a change to it, and are guarded with
+# the site's snippets.
+gem "radiant_clipped", github: "dsatch/radiant-clipped-extension", branch: "rails8"
+gem "radiant_snippets", github: "dsatch/radiant-snippets-extension", branch: "rails8"
+
+# Their screens are ways round asking, which the tests try.
+gem "radiant_find_replace", github: "dsatch/radiant-find_replace-extension", branch: "rails8"
+gem "radiant_page_copy", github: "dsatch/radiant-page-copy-extension", branch: "rails8"

@@ -1,6 +1,6 @@
 <% words = "radiant_drafts" %>
 <% @page_title = @change.page.title + " - " + t("#{words}.title") + " - " + default_page_title %>
-<% deciding = RadiantDrafts.approver?(current_user) && (@change.waiting? || undoing?) %>
+<% deciding = RadiantDrafts.can_decide?(current_user, @change.page) && (@change.waiting? || undoing?) %>
 <% clashing = merge.clashes.any? && (@change.open? || undoing?) %>
 <%= render "radiant_drafts/admin/changes/style" %>
 
@@ -49,8 +49,8 @@
           <% was, now, wanted = [merge.was(key), merge.now(key), merge.wanted(key)].map { |item| item.nil? ? "" : drafts_text(key, item) } %>
           <div class="item">
             <strong><%= drafts_label(key, merge.wanted(key) || merge.now(key)) %></strong>
-            <% if merge.wanted(key).nil? && !RadiantDrafts::Snapshot::DETAILS.include?(key) %><%= t("#{words}.removed") %><% end %>
-            <% if merge.now(key).nil? && !RadiantDrafts::Snapshot::DETAILS.include?(key) %><%= t("#{words}.added") %><% end %>
+            <% if merge.wanted(key).nil? && !RadiantDrafts::Snapshot.detail?(key) %><%= t("#{words}.removed") %><% end %>
+            <% if merge.now(key).nil? && !RadiantDrafts::Snapshot.detail?(key) %><%= t("#{words}.added") %><% end %>
             <% if clashing && merge.clashes.include?(key) %>
               <p><%= t("#{words}.clash") %></p>
               <div class="two">
@@ -102,7 +102,7 @@
         <%= button_to t("#{words}.discard"), admin_change_path(@change), method: :delete, class: "button",
                       form: { onsubmit: "return confirm(#{t("#{words}.confirm_discard").to_json})" } %>
       <% end %>
-    <% elsif @change.approved? && RadiantDrafts.approver?(current_user) %>
+    <% elsif @change.approved? && RadiantDrafts.can_decide?(current_user, @change.page) %>
       <%= link_to t("#{words}.undo"), undo_admin_change_path(@change), class: "button" %>
     <% end %>
   </div>

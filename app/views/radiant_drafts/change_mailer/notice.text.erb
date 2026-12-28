@@ -1,0 +1,16 @@
+<% words = "radiant_drafts.email" %>
+<%= t("#{words}.#{@kind}.body", page: @change.page.title, name: @change.author_name, by: @change.decided_by_name) %>
+<% note = @kind == "sent" ? @change.note : @change.decision %>
+<% if note.present? %>
+
+<%= t("#{words}.note") %>
+
+  <%= note.gsub(/\r?\n/, "\n  ") %>
+<% end %>
+
+<%= t("#{words}.look") %>
+<%= @address %>
+<% if @site.present? %>
+
+<%= @site %>
+<% end %>

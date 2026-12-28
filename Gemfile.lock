@@ -1,4 +1,29 @@
 GIT
+  remote: https://github.com/dsatch/radiant-clipped-extension.git
+  revision: fea3ed37e776e9035781830dbaa970b223c25730
+  branch: rails8
+  specs:
+    radiant_clipped (2.0.0)
+      image_processing (~> 1.14)
+      ruby-vips (~> 2.1)
+
+GIT
+  remote: https://github.com/dsatch/radiant-find_replace-extension.git
+  revision: 955da0cd7dcc9c248007e0f7b1e64a749d3b0655
+  branch: rails8
+  specs:
+    radiant_find_replace (2.0.0.pre)
+      radiant
+
+GIT
+  remote: https://github.com/dsatch/radiant-page-copy-extension.git
+  revision: a0d64e9aef58684d4078b8caa6b30fdcd2631215
+  branch: rails8
+  specs:
+    radiant_page_copy (1.0.0.pre)
+      radiant
+
+GIT
   remote: https://github.com/dsatch/radiant-page_reader_group_permissions-extension.git
   revision: b535f4848353ddbcb6c66ab55857ccf5ef5f6809
   branch: rails8
@@ -26,6 +51,14 @@ GIT
   branch: rails8
   specs:
     radiant_layouts (2.0.0.pre)
+
+GIT
+  remote: https://github.com/dsatch/radiant-snippets-extension.git
+  revision: 35a21155734e819b196b96e7734b940c48e55c00
+  branch: rails8
+  specs:
+    radiant_snippets (2.0.0)
+      radiant
 
 GIT
   remote: https://github.com/radiant/radiant.git
@@ -353,10 +386,14 @@ PLATFORMS
 DEPENDENCIES
   minitest (~> 5.25)
   radiant!
+  radiant_clipped!
   radiant_drafts!
+  radiant_find_replace!
   radiant_layouts!
+  radiant_page_copy!
   radiant_page_reader_group_permissions!
   radiant_reader!
+  radiant_snippets!
   rake
   sqlite3 (>= 2.1)
 
@@ -450,10 +487,14 @@ CHECKSUMS
   rack-test (2.3.0) sha256=b118d177cc002c572fc1b6fd8d19c9ed5881a36e8d6f689f9e618f9f861241e8
   rackup (2.3.1) sha256=6c79c26753778e90983761d677a48937ee3192b3ffef6bc963c0950f94688868
   radiant (1.1.4)
+  radiant_clipped (2.0.0)
   radiant_drafts (1.0.0)
+  radiant_find_replace (2.0.0.pre)
   radiant_layouts (2.0.0.pre)
+  radiant_page_copy (1.0.0.pre)
   radiant_page_reader_group_permissions (2.0.0.pre)
   radiant_reader (4.0.0.alpha)
+  radiant_snippets (2.0.0)
   radius (0.8.0) sha256=b49e4a914ed2f8ad1a885b61bce2a523c9fe562bf10852c5cb9e8a30979def04
   rails (8.1.4.1) sha256=365c3a0ad2713bd6e60628e5e826622d4ca8dee60b5a7e560e9b20844e9650bc
   rails-dom-testing (2.3.0) sha256=8acc7953a7b911ca44588bf08737bc16719f431a1cc3091a292bca7317925c1d

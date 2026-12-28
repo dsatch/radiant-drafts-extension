@@ -1,0 +1,42 @@
+<% words = "radiant_drafts.settings" %>
+<% @page_title = t("#{words}.title") + " - " + default_page_title %>
+<%= render "radiant_drafts/admin/changes/style" %>
+
+<div class="changes">
+  <h1><%= t("#{words}.title") %></h1>
+
+  <%= form_with url: admin_change_settings_path, method: :patch, id: "change_settings" do %>
+    <fieldset>
+      <legend><%= t("#{words}.who") %></legend>
+      <p><%= t("#{words}.who_about") %></p>
+      <% RadiantDrafts::CHOICES.each do |choice| %>
+        <label class="choice">
+          <%= radio_button_tag :who_asks, choice, @who_asks == choice %>
+          <strong><%= t("#{words}.choices.#{choice}.name") %></strong><br>
+          <span class="soft"><%= t("#{words}.choices.#{choice}.about") %></span>
+        </label>
+      <% end %>
+      <p class="soft"><%= t("#{words}.still") %></p>
+    </fieldset>
+
+    <fieldset>
+      <legend><%= t("#{words}.approvers") %></legend>
+      <p><%= t("#{words}.approvers_about") %></p>
+      <ul><% @approvers.each do |user| %><li><%= link_to user.name, edit_admin_user_path(user) %> <span class="soft"><%= t("#{words}.#{user.admin? ? 'administrator' : 'ticked'}") %></span></li><% end %></ul>
+    </fieldset>
+
+    <fieldset>
+      <legend><%= t("#{words}.emails") %></legend>
+      <label class="choice"><%= check_box_tag :emails, "1", @emails %> <%= t("#{words}.send_emails") %></label>
+      <p class="soft"><%= @sender ? t("#{words}.sender", address: @sender) : t("#{words}.no_sender") %></p>
+    </fieldset>
+
+    <fieldset>
+      <legend><%= t("#{words}.keep") %></legend>
+      <p><%= label_tag :keep, t("#{words}.keep_label") %> <%= number_field_tag :keep, @keep, min: 1, max: 999, class: "textbox", style: "width: 5em" %></p>
+      <p class="soft"><%= t("#{words}.keep_about") %></p>
+    </fieldset>
+
+    <p><%= button_tag t("#{words}.save"), type: "submit", class: "button" %></p>
+  <% end %>
+</div>
