@@ -34,13 +34,14 @@
                   <span class="soft"><%= set ? "#{t("#{words}.sets.about", count: row.changes_in.size)}: #{row.changes_in.map(&:title).to_sentence}" : drafts_kind(row) %></span>
                 </td>
                 <td><%= row.author_name %></td>
-                <td><%= name == "scheduled" ? drafts_time(row.go_live_at) : drafts_when(name == "waiting" ? row.sent_at : name == "later" ? row.updated_at : (row.undone_at unless set) || row.decided_at) %></td>
+                <td><%= name == "scheduled" ? drafts_time(row.go_live_at) : drafts_when(name == "waiting" ? row.sent_at : name == "later" ? row.updated_at : row.undone_at || row.decided_at) %></td>
                 <td><%= drafts_state(row) %><%= " (#{t("#{words}.held.short")})" if row.waiting? && row.held.present? %></td>
               </tr>
             <% end %>
           </tbody>
         </table>
       </div>
+      <%= will_paginate rows, params: { anchor: "decided" }, previous_label: t("#{words}.newer"), next_label: t("#{words}.older") if name == "decided" %>
       <% if ticks %>
         <%= form_with url: admin_change_sets_path, id: "gather" do %>
           <p>

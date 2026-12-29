@@ -15,6 +15,7 @@ module RadiantDrafts
     OPEN = %w[later waiting].freeze
     DECIDED = %w[approved declined undone].freeze
     STATES = (OPEN + %w[scheduled] + DECIDED).freeze
+    SETTLED = "COALESCE(radiant_drafts_changes.undone_at, radiant_drafts_changes.decided_at)".freeze # when it was last decided on
     KINDS = { "page" => "Page", "layout" => "Layout", "snippet" => "Snippet", "stylesheet" => "StylesheetPage", "javascript" => "JavascriptPage" }.freeze
 
     belongs_to :author, class_name: "::User", optional: true
@@ -30,6 +31,7 @@ module RadiantDrafts
     scope :waiting, -> { where(state: "waiting") }
     scope :scheduled, -> { where(state: "scheduled") }
     scope :decided, -> { where(state: DECIDED) }
+    scope :latest, -> { order(Arel.sql("#{SETTLED} DESC"), id: :desc) }
     scope :due, -> { scheduled.where(go_live_at: ..Time.current) }
 
     # People see their own. Somebody who can approve also sees those that were

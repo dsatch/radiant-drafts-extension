@@ -177,6 +177,8 @@ en:
     why: "Why? %{name} can read this under Changes."
     decline_now: "Turn it down"
     undo: "Undo this change"
+    newer: "Newer"
+    older: "Older"
     undo_title: "Undo the change to %{title}"
     undo_now: "Undo it"
     kept_live: "The site was kept as it was."
@@ -249,7 +251,7 @@ en:
       no_sender: "There's no address to send from yet. Give an administrator an email address."
       keep: "Undoing"
       keep_label: "Decided changes to keep for each page, layout and so on"
-      keep_about: "Older ones are deleted, and can't be undone or looked back at after that."
+      keep_about: "The same goes for new layouts and the like that were turned down or undone. Older ones are deleted, and can't be undone or looked back at after that."
     email:
       note: "Their note:"
       why: "Why:"

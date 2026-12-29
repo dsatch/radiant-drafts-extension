@@ -45,6 +45,7 @@ module RadiantDrafts
 
     def title = name
     def lead = changes_in.find { _1.state == state }
+    def undone_at = (changes_in.filter_map(&:undone_at).max if undone?)
     delegate :sent_at, :go_live_at, :held, :decided_at, :decided_by_name, :decision, to: :lead, allow_nil: true
 
     def send_for_approval

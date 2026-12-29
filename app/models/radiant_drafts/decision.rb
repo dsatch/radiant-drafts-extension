@@ -49,6 +49,7 @@ module RadiantDrafts
       Change.transaction do
         hold_still("waiting")
         @changes.each { _1.update!(state: "declined", decided_by_name: user.name, decided_by_id: user.id, decided_at: Time.current, decision: reason.presence, held: nil) }
+        forget_oldest
       end
     end
 
@@ -67,6 +68,7 @@ module RadiantDrafts
           change.made_new? ? take_away(change, merge) : change.save_to_site(merge)
           change.update!(state: "undone", undone_by_name: user.name, undone_at: Time.current)
         end
+        forget_oldest
       end
     end
 
@@ -133,10 +135,11 @@ module RadiantDrafts
         else
           change.before = merge.live
           record = change.save_to_site(merge)
-          change.update!(state: "approved", after: Snapshot.of(record), approval: nil)
+          change.update!(state: "approved", after: Snapshot.of(record), approval: nil,
+                         base: {}, wanted: {}) # what it did says all that's needed now, in half the room
         end
-        forget_oldest(change)
       end
+      forget_oldest
     end
 
     # The change is let go of first, as what belongs to a layout goes with it.
@@ -158,11 +161,13 @@ module RadiantDrafts
       UserActionObserver.current_user = was
     end
 
-    def forget_oldest(change)
-      return if change.new_one?
-
-      alike = Change.where(kind: change.kind, subject_id: change.subject_id)
-      extra = alike.decided.order(decided_at: :desc, id: :desc).offset(RadiantDrafts.keep).pluck(:id)
+    # Keeps so many decided changes to each thing, and so many of each kind
+    # that came to nothing, and so are to nothing. Never forgets the ones that
+    # are being decided, which are about to be shown.
+    def forget_oldest
+      extra = @changes.map { [_1.kind, _1.subject_id] }.uniq.flat_map do |kind, subject_id|
+        Change.decided.where(kind: kind, subject_id: subject_id).latest.pluck(:id).drop(RadiantDrafts.keep)
+      end - @changes.map(&:id)
       return if extra.empty?
 
       Change.where(id: extra).delete_all

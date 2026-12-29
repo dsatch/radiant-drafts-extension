@@ -119,8 +119,11 @@ gem "radiant_drafts", github: "dsatch/radiant-drafts-extension", branch: "rails8
 
 Then `bundle install`, copy and run its migrations, and restart.
 
-The last ten decided changes to each page, layout and so on are kept, for undoing. The number is
-under **Changes → Settings**.
+The last ten decided changes to each page, layout and so on are kept, for
+undoing, and older ones are deleted. The same goes for new layouts, snippets,
+stylesheets and scripts that were turned down or undone. The number is under
+**Changes → Settings**. Changes that haven't been decided are never deleted.
+The list of decided changes is in pages of twenty.
 
 ## How it works
 

@@ -7,14 +7,14 @@ module RadiantDrafts
       skip_before_action :find_item, only: :index
       before_action :not_in_set, only: %i[send_for_approval take_back approve decline unschedule time]
 
-      LISTS = %w[waiting scheduled later decided].freeze
+      PER_PAGE = 20
 
       def index
         # Without their text, which can be long.
         changes = Change.visible_to(current_user).select(Change.column_names - %w[base wanted before after approval]).includes(set: :changes_in)
         @lists = { "waiting" => changes.waiting.order(:sent_at, :id), "scheduled" => changes.scheduled.order(:go_live_at, :id),
-                   "later" => changes.where(state: "later").order(updated_at: :desc),
-                   "decided" => changes.decided.order(decided_at: :desc, id: :desc).limit(50) }.transform_values { rows(_1) }
+                   "later" => changes.where(state: "later").order(updated_at: :desc) }.transform_values { rows(_1) }
+        @lists["decided"] = decided(changes)
         @open_sets = ChangeSet.where(author_id: current_user.id).order(:name).select(&:later?)
       end
 
@@ -50,6 +50,20 @@ module RadiantDrafts
 
       # A set as one row, where the first of its changes comes.
       def rows(changes) = Change.with_subjects(changes.to_a).map { _1.set&.visible_to?(current_user) ? _1.set : _1 }.uniq
+
+      # A page of them, the latest first. A set counts as one.
+      def decided(changes)
+        row = Arel.sql("CASE WHEN set_id IS NULL THEN -radiant_drafts_changes.id ELSE set_id END")
+        all = changes.decided.except(:select, :includes)
+        total = all.distinct.count(row)
+        page = params[:page].to_s.to_i.clamp(1, [(total / PER_PAGE.to_f).ceil, 1].max)
+        WillPaginate::Collection.create(page, PER_PAGE, total) do |list|
+          keys = all.group(row).order(Arel.sql("MAX(#{Change::SETTLED}) DESC, MAX(radiant_drafts_changes.id) DESC")).limit(PER_PAGE).offset(list.offset).pluck(row)
+          sets, single = keys.partition(&:positive?)
+          found = changes.decided.where(id: single.map(&:-@)).or(changes.decided.where(set_id: sets)).order(:id)
+          list.replace(rows(found.sort_by { keys.index(_1.set_id || -_1.id) }))
+        end
+      end
 
       def not_in_set = (back_with(t("radiant_drafts.refused.in_set")) if @change.set)
       def decision = Decision.new([@change])
