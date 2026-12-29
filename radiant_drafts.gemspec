@@ -18,6 +18,6 @@ Gem::Specification.new do |spec|
   spec.add_dependency "diff-lcs", "~> 1.5"
 
   spec.files = Dir.chdir(File.expand_path(__dir__)) do
-    Dir["{app,config,db}/**/*", "lib/**/*", "LICENSE", "README.md"]
+    Dir["{app,config,db}/**/*", "lib/**/*", "docs/**/*", "LICENSE", "README.md"]
   end
 end

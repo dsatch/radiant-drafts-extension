@@ -5,13 +5,18 @@ module RadiantDrafts
     WORDS = /\s+|<[^<>]*>|[[:word:]'’]+|[^\s[:word:]]/
     AROUND = 2 # unchanged lines to show beside a change
     MOST_WORDS = 3000 # comparing more than this takes too long
+    MOST_PAIRS = 500_000 # as does this many places where the two could match
 
     module_function
 
     def between(old, new)
-      runs = []
+      runs, left = [], MOST_PAIRS
       hunks(old.to_s.lines, new.to_s.lines).each do |gone, added, same|
-        same ? runs << [:same, same] : words(gone.join, added.join).each { runs << _1 }
+        next runs << [:same, same] if same
+
+        a, b = gone.join.scan(WORDS), added.join.scan(WORDS)
+        left -= pairs(a, b)
+        runs.concat(left.negative? || [a.size, b.size].max > MOST_WORDS ? whole(gone.join, added.join) : words(a, b))
       end
       join(shorten(runs))
     end
@@ -23,6 +28,8 @@ module RadiantDrafts
 
     # Lines in groups: [[], [], same lines], or [gone, added, nil].
     def hunks(old, new)
+      return ends(old, new) if pairs(old, new) > MOST_PAIRS
+
       groups = []
       Diff::LCS.sdiff(old, new).each do |step|
         if step.unchanged?
@@ -37,10 +44,23 @@ module RadiantDrafts
       groups
     end
 
-    def words(old, new)
-      a, b = old.scan(WORDS), new.scan(WORDS)
-      return whole(old, new) if a.size > MOST_WORDS || b.size > MOST_WORDS
+    # How many places the two could match, which is what takes the time: a
+    # thousand empty lines beside a thousand more is a million.
+    def pairs(old, new)
+      counts = new.tally
+      old.tally.sum { |text, count| count * counts.fetch(text, 0) }
+    end
 
+    # Only what's the same at each end, and all between as altered.
+    def ends(old, new)
+      most = [old.size, new.size].min
+      first = (0...most).find { old[_1] != new[_1] } || most
+      last = (0...(most - first)).find { old[-1 - _1] != new[-1 - _1] } || (most - first)
+      middle = ->(lines) { lines[first...(lines.size - last)] }
+      [[[], [], old.first(first)], [middle[old], middle[new], nil], [[], [], old.last(last)]].reject { |group| group.all?(&:blank?) }
+    end
+
+    def words(a, b)
       runs, gone, added = [], +"", +""
       finish = -> { runs.concat(whole(gone, added)); gone, added = +"", +"" }
       steps = Diff::LCS.sdiff(a, b)

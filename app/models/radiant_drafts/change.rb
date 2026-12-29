@@ -147,7 +147,7 @@ module RadiantDrafts
       with_lock do
         refuse(:already_decided) unless waiting?
         refuse(:not_yours_now) if edited_by_name || set_id
-        update!(state: "withdrawn", decided_by_name: author_name, decided_at: Time.current, held: nil)
+        update!(state: "withdrawn", decided_by_name: author_name.truncate(100), decided_at: Time.current, held: nil)
       end
       Decision.new([self]).forget_oldest
     end

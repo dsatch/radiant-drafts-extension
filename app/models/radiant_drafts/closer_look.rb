@@ -4,9 +4,10 @@ module RadiantDrafts
   # find everything.
   class CloserLook
     RADIUS_TAGS = Radius::Scanner.new.scanner_regex("r")
-    ADDRESS = %r{(?:https?:)?//([\w.-]+\.[a-z]{2,}|localhost)(?::\d+)?}i
+    # Browsers take \ for /, and don't mind how many follow http:.
+    ADDRESS = %r{(?<web>\bhttps?:[\\/]*|\b[a-z][\w+.-]*:[\\/]{2}|(?<![\w:\\/])[\\/]{2})(?<host>[^\s"'<>\\/?#()]+)}i
     FINDS = {
-      scripts: %r{<script\b|javascript:|<[^>]*\son[a-z]+\s*=}i,
+      scripts: %r{<script\b|javascript:|data:(?:text|application)/|<.*[\s"'/]on[a-z]+\s*=}im,
       forms: /<form\b/i,
       embedded: /<(?:iframe|object|embed|base|link|meta)\b/i
     }.freeze
@@ -41,8 +42,25 @@ module RadiantDrafts
     def published = Status[:published].id
     def altered?(key) = @live[key] != @result[key]
 
-    def before = @before ||= @merge.taken.map { text(@live[_1]) }.join("\n")
-    def after = @after ||= @merge.taken.map { text(@result[_1]) }.join("\n")
+    def before = @before ||= as_read(raw(@live))
+    def after = @after ||= as_read(raw(@result))
+    def raw(items) = @merge.taken.map { text(items[_1]) }.join("\n")
+
+    # As a browser reads it: letters can be written as codes, and line ends
+    # inside an address are left out.
+    NAMED = { "colon" => ":", "sol" => "/", "bsol" => "\\", "period" => ".", "commat" => "@", "Tab" => "\t", "NewLine" => "\n", "lpar" => "(" }.freeze
+    CODES = /&#x0*([0-9a-f]{1,6});?|&#0*([0-9]{1,7});?|&(#{NAMED.keys.join('|')});/i
+    KEPT = [34, 39].freeze # quotes, which say where an address ends
+
+    def as_read(text)
+      decoded = text.gsub(CODES) do |code|
+        next NAMED[$3] || code if $3
+
+        number = $1 ? $1.hex : $2.to_i
+        KEPT.include?(number) || number.zero? || number > 0x10FFFF || number.between?(0xD800, 0xDFFF) ? code : [number].pack("U")
+      end
+      decoded.gsub(/=\s*(?:"[^"]*"|'[^']*')/) { _1.delete("\t\r\n") }
+    end
     def text(item) = item.is_a?(Hash) ? item.values.grep(String).join("\n") : (item unless item.is_a?(Array)).to_s
 
     def more?(pattern) = (matching(after, pattern) - matching(before, pattern)).any?
@@ -50,14 +68,27 @@ module RadiantDrafts
     # Whole scripts, as altering what's inside one matters as well.
     def matching(text, pattern)
       return text.scan(pattern) if pattern == UNSEEN
-      return text.scan(/<[^>]*>?/).grep(pattern) unless pattern == FINDS[:scripts]
 
-      text.scan(%r{<script\b.*?(?:</script>|\z)|<[^>]*>?|javascript:[^\s"'<>]*}mi).grep(pattern)
+      # A > inside quotes doesn't end a tag, unless the quotes are unfinished.
+      tags = text.scan(/<[^>]*>?/) | text.scan(/<(?:"[^"]*"|'[^']*'|[^>"'])*>?/)
+      tags |= text.scan(%r{<script\b.*?(?:</script>|\z)|(?:javascript|data):[^\s"'<>]*}mi) if pattern == FINDS[:scripts]
+      tags.grep(pattern)
     end
 
-    def new_ones(pattern) = found(after, pattern).tally.reject { |tag, count| found(before, pattern).count(tag) >= count }.keys
+    # Radius reads the words as they're written.
+    def new_ones(pattern)
+      were = found(raw(@live), pattern).tally
+      found(raw(@result), pattern).tally.reject { |tag, count| were.fetch(tag, 0) >= count }.keys
+    end
     def found(text, pattern) = text.gsub(pattern).to_a
     def new_hosts = (hosts(after) - hosts(before))
-    def hosts(text) = text.scan(ADDRESS).flatten.map(&:downcase).uniq
+
+    # What comes before an @ isn't where a link goes.
+    def hosts(text)
+      text.gsub(ADDRESS).filter_map do
+        web, host = $~[:web], $~[:host].split("@").last.to_s.sub(/:\d*\z/, "").sub(/[.,;:!]+\z/, "").downcase
+        host if host.present? && (web.match?(/\A[a-z]/i) || host.include?(".") || host == "localhost")
+      end.uniq
+    end
   end
 end

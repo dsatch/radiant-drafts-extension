@@ -10,6 +10,8 @@ until somebody approves it.
 
 Asking can be a choice, or something people have to do.
 
+The [manual](docs/manual.md) is for the people who use it.
+
 ## Using it
 
 **Making a change.** Edit something as usual, then use **Save for later** or **Send
@@ -42,8 +44,8 @@ of it goes on the site or none does. Previews show the whole set.
 change can ask for one. It goes on the site at the first visit after that time, so
 nothing has to be set up on the server. Pages kept by a cache or browser can show
 the old version for a few minutes more. If the live version has been changed since
-it was approved, or it can't be saved, it waits for approval again, says why, and
-people are emailed. The time is in the site's time zone (`local.timezone`).
+it was approved, it can't be saved, or whoever approved it can't approve changes
+any more, it waits for approval again, says why, and people are emailed. The time is in the site's time zone (`local.timezone`).
 
 **When the live page has changed too.** Changes to different parts of a page are
 both kept. Where both changed the same part, whoever approves chooses.
@@ -166,10 +168,18 @@ who may edit a page limits changes to it. With the page permissions extension,
 somebody limited to their group's pages can only make changes to those, and can't
 add Radius tags.
 
+Approving sends back a digest of what was on the screen: the page as it was, as it
+is, and as it would be. If any of that has altered since, the approval is refused.
+
 Stylesheets and scripts are those of the sheets extension, if it's installed.
 
 The preview is drawn without being saved, in a frame where scripts and forms
 can't run, as it has words in it that nobody has approved yet.
+
+*Look closely at* reads a change as a browser would, so a script or address written
+in codes is found as well. It looks for what's known, so it can't find everything.
+
+Texts too long to compare word by word are shown whole, before and after.
 
 ## Tests
 

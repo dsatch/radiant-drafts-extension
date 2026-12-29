@@ -81,6 +81,10 @@ module RadiantDrafts
           next unless @changes.all? { _1.scheduled? && _1.go_live_at <= Time.current } # somebody else's visit did it
 
           hold_subjects
+          # Such as somebody whose login was taken away, perhaps for good reason.
+          approver = ::User.find_by(id: @changes.first.decided_by_id)
+          next held = I18n.t("radiant_drafts.held.approver") unless @changes.all? { RadiantDrafts.can_decide?(approver, _1) }
+
           merges = @changes.index_with { _1.merge(_1.approval["choices"]) }
           next held = I18n.t("radiant_drafts.held.changed") unless merges.all? { |change, merge| merge.fingerprint == change.approval["seen"] }
 

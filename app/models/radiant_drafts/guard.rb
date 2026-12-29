@@ -111,6 +111,16 @@ module RadiantDrafts
       included do
         before_update :drafts_guard_asset
         before_destroy :drafts_guard_asset, prepend: true
+        prepend Limit
+      end
+
+      # The downloads extension's way to say who can open a file, which doesn't
+      # save the record as others do.
+      module Limit
+        def limit(...)
+          drafts_guard_asset
+          super
+        end
       end
 
       private

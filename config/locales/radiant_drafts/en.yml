@@ -61,6 +61,7 @@ en:
       short: "didn't go live"
       changed: "The live page was changed after this was approved. Have another look, then approve it again."
       invalid: "It couldn't be saved: %{why}"
+      approver: "Whoever approved it can't approve changes any more. Somebody else has to."
       failed: "Something went wrong. The details are in the site's log."
     sets:
       undo_title: "Undo the set %{name}"
