@@ -23,3 +23,6 @@ gem "radiant_snippets", github: "dsatch/radiant-snippets-extension", branch: "ra
 # Their screens are ways round asking, which the tests try.
 gem "radiant_find_replace", github: "dsatch/radiant-find_replace-extension", branch: "rails8"
 gem "radiant_page_copy", github: "dsatch/radiant-page-copy-extension", branch: "rails8"
+
+# Stylesheets and scripts can be changed as well.
+gem "radiant_sheets", github: "dsatch/radiant-sheets-extension", branch: "rails8"

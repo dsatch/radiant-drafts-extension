@@ -1,24 +1,39 @@
 module RadiantDrafts
-  # A page as a list of items that can be compared: its details, and each part
-  # and field. What isn't here can't be in a change, and that's on purpose for
-  # who may see or edit the page.
+  # A page, layout, snippet, stylesheet or script as a list of items that can
+  # be compared: its details, and each part and field. What isn't here can't be
+  # in a change, and that's on purpose for who may see or edit a page.
   module Snapshot
     DETAILS = %w[title slug breadcrumb class_name layout_id status_id published_at].freeze
+    DESIGNS = { "Layout" => %w[name content_type content], "Snippet" => %w[name filter_id content] }.freeze
+    SHEET = %w[slug].freeze # the rest of a stylesheet or script is set by saving it
+    ALL_DETAILS = (DETAILS + DESIGNS.values.flatten).uniq.freeze
     FILES = "files".freeze # attached to the page, with the assets extension
     RECORDS = { "part" => :parts, "field" => :fields }.freeze
     NOT_KEPT = %w[id page_id created_at updated_at created_by_id updated_by_id lock_version].freeze
 
     module_function
 
+    # Of something that isn't there yet, nothing.
     def of(page)
-      items = DETAILS.to_h { |name| [name, detail(page, name)] }
-      RECORDS.each_key { |kind| records(page, kind).each { |key, record| items[key] = contents(record) } }
+      return {} if page.nil?
+
+      items = details(page).to_h { |name| [name, detail(page, name)] }
+      record_kinds(page).each_key { |kind| records(page, kind).each { |key, record| items[key] = contents(record) } }
       items[FILES] = files(page) if files?(page)
       items
     end
 
+    def sheet?(record) = record.is_a?(::Page) && !!record.try(:sheet?)
+    def details(record) = DESIGNS[record.class.name] || (sheet?(record) ? SHEET : DETAILS)
+
+    def record_kinds(record)
+      return {} unless record.is_a?(::Page)
+
+      sheet?(record) ? RECORDS.slice("part") : RECORDS
+    end
+
     # An item that isn't a part or a field, which a page always has.
-    def detail?(key) = DETAILS.include?(key) || key == FILES
+    def detail?(key) = ALL_DETAILS.include?(key) || key == FILES
 
     # Makes the page as the second list has it, where that's different from
     # the first, without saving it.
@@ -27,7 +42,7 @@ module RadiantDrafts
         next if from[key] == to[key]
 
         if key == FILES then set_files(page, to[key])
-        elsif DETAILS.include?(key) then set_detail(page, key, to[key])
+        elsif ALL_DETAILS.include?(key) then set_detail(page, key, to[key])
         else set_record(page, key, to[key])
         end
       end
@@ -40,6 +55,7 @@ module RadiantDrafts
       when "class_name" then value.presence || "Page"
       when "published_at" then value&.utc&.iso8601(6)
       when "layout_id", "status_id" then value
+      when "content" then value.to_s.gsub("\r\n", "\n")
       else value.to_s
       end
     end
@@ -49,7 +65,7 @@ module RadiantDrafts
       page[name] = name == "published_at" && value ? Time.zone.parse(value) : value
     end
 
-    def files?(page) = !!page.class.reflect_on_association(:page_attachments)
+    def files?(page) = page.is_a?(::Page) && !sheet?(page) && !!page.class.reflect_on_association(:page_attachments)
 
     # As their ids, in the page's order.
     def files(page) = attached(page).map(&:asset_id).uniq

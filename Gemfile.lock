@@ -53,6 +53,14 @@ GIT
     radiant_layouts (2.0.0.pre)
 
 GIT
+  remote: https://github.com/dsatch/radiant-sheets-extension.git
+  revision: 905c50ca89618e85f958cdd8e012b94ed1b450ed
+  branch: rails8
+  specs:
+    radiant_sheets (2.0.0)
+      radiant
+
+GIT
   remote: https://github.com/dsatch/radiant-snippets-extension.git
   revision: 35a21155734e819b196b96e7734b940c48e55c00
   branch: rails8
@@ -393,6 +401,7 @@ DEPENDENCIES
   radiant_page_copy!
   radiant_page_reader_group_permissions!
   radiant_reader!
+  radiant_sheets!
   radiant_snippets!
   rake
   sqlite3 (>= 2.1)
@@ -494,6 +503,7 @@ CHECKSUMS
   radiant_page_copy (1.0.0.pre)
   radiant_page_reader_group_permissions (2.0.0.pre)
   radiant_reader (4.0.0.alpha)
+  radiant_sheets (2.0.0)
   radiant_snippets (2.0.0)
   radius (0.8.0) sha256=b49e4a914ed2f8ad1a885b61bce2a523c9fe562bf10852c5cb9e8a30979def04
   rails (8.1.4.1) sha256=365c3a0ad2713bd6e60628e5e826622d4ca8dee60b5a7e560e9b20844e9650bc

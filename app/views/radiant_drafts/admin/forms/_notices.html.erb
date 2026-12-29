@@ -1,4 +1,5 @@
-<% if @page.persisted? && controller.is_a?(RadiantDrafts::ChangesToPages) %>
+<% page = controller.is_a?(RadiantDrafts::ChangesToPages) %>
+<% if controller.is_a?(RadiantDrafts::KeepingChanges) && (model.persisted? || !page) %>
   <% words = "radiant_drafts.form" %>
   <%= hidden_field_tag :drafts_base, drafts_base, id: nil %>
   <style>
@@ -11,15 +12,15 @@
     <% index = 100_000 %>
     <% (@drafts_removed || {}).each do |name, records| %>
       <% records.each do |record| %>
-        <%= hidden_field_tag "page[#{name}_attributes][#{index += 1}][id]", record.id, id: nil %>
-        <%= hidden_field_tag "page[#{name}_attributes][#{index}][_destroy]", "1", id: nil %>
+        <%= hidden_field_tag "#{model_symbol}[#{name}_attributes][#{index += 1}][id]", record.id, id: nil %>
+        <%= hidden_field_tag "#{model_symbol}[#{name}_attributes][#{index}][_destroy]", "1", id: nil %>
       <% end %>
     <% end %>
     <%# Radiant's own buttons save the live page. %>
-    <style>#edit_page .buttons:not(.drafts), #edit_page .updated_line { display: none; }</style>
+    <style>form:has(#drafts_buttons) .buttons:not(.drafts), form:has(#drafts_buttons) .updated_line { display: none; }</style>
     <div class="drafts-notice" id="editing_change">
       <strong><%= t(@drafts_change.by?(current_user) ? "#{words}.editing_own" : "#{words}.editing", name: @drafts_change.author_name) %></strong>
-      <%= t("#{words}.not_live") %>
+      <%= t("#{words}.not_live") if model.persisted? %>
       <% if @drafts_clashes.present? %>
         <p><%= t("#{words}.clashes") %></p>
         <% @drafts_clashes.each do |key, item| %>
@@ -32,14 +33,14 @@
     </div>
   <% else %>
     <% if drafts_only? %>
-      <style>#edit_page .buttons:not(.drafts) { display: none; }</style>
-      <div class="drafts-notice" id="has_to_ask"><%= t("#{words}.has_to_ask") %></div>
+      <style>form:has(#drafts_buttons) .buttons:not(.drafts) { display: none; }</style>
+      <div class="drafts-notice" id="has_to_ask"><%= t("#{words}.has_to_ask#{'_design' unless page}") %></div>
     <% end %>
-    <% @page.suggested_changes.undecided.order(:id).each do |change| %>
+    <% (model.persisted? ? model.suggested_changes.undecided.order(:id) : []).each do |change| %>
       <% next if change.later? && !change.by?(current_user) %>
       <div class="drafts-notice">
-        <%= t(change.by?(current_user) ? "#{words}.#{change.state}_own" : "#{words}.waiting", name: change.author_name) %>
-        <% if change.by?(current_user) || RadiantDrafts.can_decide?(current_user, @page) %><%= link_to t("#{words}.see"), admin_change_path(change) %><% end %>
+        <%= t(change.by?(current_user) ? "#{words}.#{change.state}_own" : "#{words}.#{change.state}", name: change.author_name, time: (drafts_time(change.go_live_at) if change.scheduled?)) %>
+        <% if change.by?(current_user) || RadiantDrafts.can_decide?(current_user, change) %><%= link_to t("#{words}.see"), admin_change_path(change) %><% end %>
       </div>
     <% end %>
   <% end %>

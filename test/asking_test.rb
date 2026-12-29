@@ -98,11 +98,16 @@ class AskingTest < ActionDispatch::IntegrationTest
       "file" => -> { patch "/admin/assets/#{@file.id}", params: { asset: { title: "Mine" } } },
       "file removed" => -> { delete "/admin/assets/#{@file.id}" } }.each do |what, try|
       try.call
-      refused what
+      if response.status == 422
+        assert_equal @was, site, what
+        assert_select "#error", /couldn't be kept/
+      else
+        refused what
+      end
     end
     %W[/admin/layouts/#{layout.id}/edit /admin/snippets/#{snippet.id}/edit].each do |address|
       get address
-      assert_match(/only people who can approve changes can alter them/, response.body, address)
+      assert_select "#has_to_ask", /have to be approved/, address
     end
   end
 

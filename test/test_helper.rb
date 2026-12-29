@@ -60,13 +60,13 @@ module DraftsTests
   # Who has to ask.
   def asking(who) = Radiant::Config[RadiantDrafts::WHO_ASKS] = who
 
-  def snapshot(page) = RadiantDrafts::Snapshot.of(Page.find(page.id))
+  def snapshot(page) = RadiantDrafts::Snapshot.of(page.class.find(page.id))
 
   # A change as the form would make it, with the page's items altered.
   def change(page, by:, state: "waiting", **items)
     base = snapshot(page)
-    wanted = base.merge(items.to_h { |key, value| Page.column_names.include?(key.to_s) ? [key.to_s, value] : ["part:#{key}", value && { "name" => key.to_s, "filter_id" => nil, "content" => value }] }).compact
-    RadiantDrafts::Change.create!(page: Page.find(page.id), author: by, author_name: by.name, base: base, wanted: wanted, state: state, sent_at: (Time.current if state == "waiting"))
+    wanted = base.merge(items.to_h { |key, value| page.class.column_names.include?(key.to_s) ? [key.to_s, value] : ["part:#{key}", value && { "name" => key.to_s, "filter_id" => nil, "content" => value }] }).compact
+    RadiantDrafts::Change.create!(subject: page.class.find(page.id), author: by, author_name: by.name, base: base, wanted: wanted, state: state, sent_at: (Time.current if state == "waiting"))
   end
 
   def body(page, part = "body") = Page.find(page.id).parts.find_by(name: part)&.content
@@ -86,7 +86,7 @@ class ActionDispatch::IntegrationTest
   def form(address)
     get address
     assert_response :success
-    fields_in(css_select("form#edit_page").first)
+    fields_in(css_select("form:has(#drafts_buttons)").first || css_select("form#edit_page").first)
   end
 
   def fields_in(form)

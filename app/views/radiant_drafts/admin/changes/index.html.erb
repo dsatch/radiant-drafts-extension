@@ -6,34 +6,55 @@
   <h1><%= t("#{words}.title") %></h1>
   <p class="soft"><%= t("#{words}.about") %></p>
 
-  <% [["waiting", @waiting], ["later", @later], ["decided", @decided]].each do |name, changes| %>
-    <% next if changes.empty? && name != "waiting" %>
+  <% @lists.each do |name, rows| %>
+    <% next if rows.empty? && name != "waiting" %>
+    <% ticks = name == "later" && rows.grep(RadiantDrafts::Change).size > (@open_sets.any? ? 0 : 1) %>
     <h2 id="<%= name %>"><%= t("#{words}.lists.#{name}") %></h2>
-    <% if changes.empty? %>
+    <% if rows.empty? %>
       <p><%= t("#{words}.none") %></p>
     <% else %>
       <div class="scroll">
         <table class="index">
           <thead>
             <tr>
-              <th class="name"><%= t("#{words}.columns.page") %></th>
+              <% if ticks %><th><%= t("#{words}.columns.tick") %></th><% end %>
+              <th class="name"><%= t("#{words}.columns.what") %></th>
               <th><%= t("#{words}.columns.author") %></th>
               <th><%= t("#{words}.columns.#{name}") %></th>
               <th><%= t("#{words}.columns.state") %></th>
             </tr>
           </thead>
           <tbody>
-            <% changes.each do |change| %>
-              <tr id="change_<%= change.id %>">
-                <td class="name"><%= link_to change.page.title, admin_change_path(change) %><br><span class="soft"><%= change.page.path %></span></td>
-                <td><%= change.author_name %></td>
-                <td><%= drafts_when(name == "waiting" ? change.sent_at : name == "later" ? change.updated_at : change.undone_at || change.decided_at) %></td>
-                <td><%= drafts_state(change) %></td>
+            <% rows.each do |row| %>
+              <% set = row.is_a?(RadiantDrafts::ChangeSet) %>
+              <tr id="<%= set ? 'set' : 'change' %>_<%= row.id %>">
+                <% if ticks %><td><%= check_box_tag "ids[]", row.id, false, form: "gather", id: nil, "aria-label": row.title unless set || row.set_id %></td><% end %>
+                <td class="name">
+                  <%= link_to row.title, set ? admin_change_set_path(row) : admin_change_path(row) %><br>
+                  <span class="soft"><%= set ? "#{t("#{words}.sets.about", count: row.changes_in.size)}: #{row.changes_in.map(&:title).to_sentence}" : drafts_kind(row) %></span>
+                </td>
+                <td><%= row.author_name %></td>
+                <td><%= name == "scheduled" ? drafts_time(row.go_live_at) : drafts_when(name == "waiting" ? row.sent_at : name == "later" ? row.updated_at : (row.undone_at unless set) || row.decided_at) %></td>
+                <td><%= drafts_state(row) %><%= " (#{t("#{words}.held.short")})" if row.waiting? && row.held.present? %></td>
               </tr>
             <% end %>
           </tbody>
         </table>
       </div>
+      <% if ticks %>
+        <%= form_with url: admin_change_sets_path, id: "gather" do %>
+          <p>
+            <%= label_tag :name, t("#{words}.sets.gather") %><br>
+            <%= text_field_tag :name, nil, maxlength: 100, class: "textbox", style: "width: 16em" %>
+            <% if @open_sets.any? %>
+              <%= label_tag :into, t("#{words}.sets.or_add") %>
+              <%= select_tag :into, options_for_select([["", ""]] + @open_sets.map { [_1.name, _1.id] }) %>
+            <% end %>
+            <%= button_tag t("#{words}.sets.put_together"), type: "submit", class: "button" %>
+          </p>
+          <p class="soft"><%= t("#{words}.sets.help") %></p>
+        <% end %>
+      <% end %>
     <% end %>
   <% end %>
 </div>

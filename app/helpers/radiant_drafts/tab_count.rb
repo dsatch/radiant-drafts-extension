@@ -14,7 +14,8 @@ module RadiantDrafts
     def nav_tabs
       return super unless RadiantDrafts.approver?(current_user)
 
-      count = Change.visible_to(current_user).waiting.count
+      # A set is one thing to decide.
+      count = Change.visible_to(current_user).waiting.pluck(:set_id, :id).uniq { |set, id| set || "change #{id}" }.size
       count.zero? ? super : super.map { |tab| tab.name == "Changes" ? Counted.new(tab, count) : tab }
     end
   end

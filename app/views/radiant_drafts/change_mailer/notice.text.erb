@@ -1,15 +1,15 @@
-<% words = "radiant_drafts.email" %>
-<%= t("#{words}.#{@kind}.body", page: @change.page.title, name: @change.author_name, by: @change.decided_by_name) %>
-<% note = @kind == "sent" ? @change.note : @change.decision %>
-<% if note.present? %>
+<%= @body %>
+<% if @note.present? %>
 
-<%= t("#{words}.note") %>
+<%= @note_label %>
 
-  <%= note.gsub(/\r?\n/, "\n  ") %>
+  <%= @note.gsub(/\r?\n/, "\n  ") %>
 <% end %>
+<% if @address %>
 
-<%= t("#{words}.look") %>
+<%= t("radiant_drafts.email.look") %>
 <%= @address %>
+<% end %>
 <% if @site.present? %>
 
 <%= @site %>

@@ -11,8 +11,8 @@ module RadiantDrafts
       embedded: /<(?:iframe|object|embed|base|link|meta)\b/i
     }.freeze
 
-    def initialize(merge)
-      @merge = merge
+    def initialize(merge, kind = "page")
+      @merge, @kind = merge, kind
       @live, @result = merge.live, merge.result
     end
 
@@ -21,11 +21,13 @@ module RadiantDrafts
       kinds = FINDS.filter_map { |kind, pattern| [kind] if more?(pattern) }
       kinds << [:tags, new_ones(RADIUS_TAGS).join("  ")] if new_ones(RADIUS_TAGS).any?
       kinds << [:links, new_hosts.join(", ")] if new_hosts.any?
-      kinds << [:address] if altered?("slug")
+      kinds << [:script_file] if @kind == "javascript"
+      kinds << [:renamed] if @live.any? && (altered?("name") || (@kind != "page" && altered?("slug")))
+      kinds << [:address] if @kind == "page" && altered?("slug")
       kinds << [:type] if altered?("class_name")
       kinds << [:off_site] if @live["status_id"] == published && @result["status_id"] != published
       kinds << [:on_site] if @live["status_id"] != published && @result["status_id"] == published
-      gone = (@live.keys - @result.keys).map { @live[_1]["name"] }
+      gone = (@live.keys - @result.keys).reject { Snapshot.detail?(_1) }.map { @live[_1]["name"] }
       kinds << [:removed, gone.join(", ")] if gone.any?
       kinds
     end

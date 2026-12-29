@@ -59,7 +59,7 @@ class ChangeTest < ActiveSupport::TestCase
     made = change(@walk, by: @tane, body: "<p>Second Sunday.</p>")
     @walk.parts.find_by(name: "body").update!(content: "<p>Third Sunday.</p>")
     assert_equal false, approve(made, "part:body" => "live")
-    assert_equal ["declined", "The live page was kept as it was."], made.reload.then { [_1.state, _1.decision] }
+    assert_equal ["declined", "The site was kept as it was."], made.reload.then { [_1.state, _1.decision] }
     assert_equal "<p>Third Sunday.</p>", body(@walk)
   end
 

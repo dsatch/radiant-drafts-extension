@@ -1,0 +1,32 @@
+<%# What one change does. Locals: change, merge, deciding, name (for choices), form. %>
+<% words = "radiant_drafts" %>
+<% merge.changed.each do |key| %>
+  <% clash = merge.clashes.include?(key) && (change.open? || undoing?) %>
+  <% was, now, wanted = [merge.was(key), merge.now(key), merge.wanted(key)].map { |item| item.nil? ? "" : drafts_text(key, item) } %>
+  <div class="item">
+    <strong><%= drafts_label(key, merge.wanted(key) || merge.now(key)) %></strong>
+    <% unless RadiantDrafts::Snapshot.detail?(key) %>
+      <%= t("#{words}.removed") if merge.wanted(key).nil? %> <%= t("#{words}.added") if merge.now(key).nil? %>
+    <% end %>
+    <% if clash %>
+      <p><%= t("#{words}.clash") %></p>
+      <div class="two">
+        <% [["live", now, merge.now(key)], ["change", wanted, merge.wanted(key)]].each do |choice, text, item| %>
+          <label class="pick">
+            <% if deciding %><%= radio_button_tag "#{name}[#{key}]", choice, false, required: true, id: nil %><% end %>
+            <%= t("#{words}.choices.#{undoing? && choice == 'change' ? 'before' : choice}") %>
+            <div class="text"><%= item.nil? ? t("#{words}.taken_off") : drafts_marked(was, text) %></div>
+          </label>
+        <% end %>
+      </div>
+      <p class="soft"><%= t("#{words}.#{undoing? ? 'clash_undo_help' : 'clash_help'}") %></p>
+    <% else %>
+      <div class="text marked"><%= drafts_marked(now, wanted) %></div>
+      <div class="two side">
+        <div><%= t("#{words}.sides.now") %><div class="text"><%= now %></div></div>
+        <div><%= t("#{words}.sides.then") %><div class="text"><%= wanted %></div></div>
+      </div>
+    <% end %>
+  </div>
+<% end %>
+<% if merge.changed.empty? %><p><%= t("#{words}.#{undoing? ? 'nothing_to_undo' : 'same_already'}") %></p><% end %>

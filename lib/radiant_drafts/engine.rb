@@ -21,13 +21,17 @@ module RadiantDrafts
       app.routes.prepend do
         scope "admin", module: "radiant_drafts/admin", as: "admin" do
           resource :change_settings, path: "changes/settings", controller: "settings", only: %i[show update]
+          deciding = lambda do
+            get :undo
+            put :undo, action: :put_back
+            %i[send_for_approval take_back approve decline unschedule time].each { put _1 }
+          end
+          resources :change_sets, path: "changes/sets", controller: "sets", only: %i[create show update destroy] do
+            member(&deciding)
+          end
           resources :changes, only: %i[index show destroy] do
-            member do
-              get :preview
-              get :undo
-              put :undo, action: :put_back
-              %i[send_for_approval take_back approve decline].each { put _1 }
-            end
+            member(&deciding)
+            get :preview, on: :member
           end
         end
       end
@@ -35,16 +39,19 @@ module RadiantDrafts
 
     VIEWS = "radiant_drafts/admin".freeze
     ADMIN_REGIONS = [
-      [:page, :form_top, "#{VIEWS}/pages/notices", {}],
-      [:page, :form_bottom, "#{VIEWS}/pages/buttons", { after: "edit_buttons" }],
-      [:user, :form, "#{VIEWS}/users/approves_changes", { after: "edit_roles" }],
-      [:layout, :form_top, "#{VIEWS}/changes/design_notice", {}],
-      [:snippet, :form_top, "#{VIEWS}/changes/design_notice", {}]
+      *%i[page layout snippet styles].flat_map do |screen| # scripts share the stylesheets'
+        [[screen, :form_top, "#{VIEWS}/forms/notices", {}], [screen, :form_bottom, "#{VIEWS}/forms/buttons", { after: "edit_buttons" }]]
+      end,
+      [:user, :form, "#{VIEWS}/users/approves_changes", { after: "edit_roles" }]
     ].freeze
 
     config.to_prepare do
-      ::Page.include(SuggestiblePage) unless ::Page < SuggestiblePage
+      %w[Page Layout Snippet].filter_map(&:safe_constantize).each { _1.include(Suggestible) unless _1 < Suggestible }
       ::Admin::PagesController.prepend(ChangesToPages) unless ::Admin::PagesController < ChangesToPages
+      %w[Admin::LayoutsController Admin::SnippetsController Admin::SheetResourceController].filter_map(&:safe_constantize).each do |controller|
+        controller.prepend(ChangesToDesigns) unless controller < ChangesToDesigns
+      end
+      ::SiteController.prepend(SiteVisit) unless ::SiteController < SiteVisit
       ::Admin::UsersController.prepend(ApprovalTick) unless ::Admin::UsersController < ApprovalTick
       ::ApplicationController.prepend(Asking) unless ::ApplicationController < Asking
       ::ApplicationHelper.prepend(TabCount) unless ::ApplicationHelper < TabCount
@@ -55,9 +62,10 @@ module RadiantDrafts
 
     def self.add_admin_regions(admin = ::Radiant::AdminUI.instance)
       ::RadiantSnippets::Engine.add_admin_regions(admin) if defined?(::RadiantSnippets::Engine) # whichever loads first
+      ::RadiantSheets::Engine.try(:add_admin_regions, admin) if defined?(::RadiantSheets::Engine)
       ADMIN_REGIONS.each do |screen, region, partial, options|
         regions = admin.try(screen)&.edit or next
-        regions.add(region, partial, options.dup) unless regions[region].include?(partial)
+        regions.add(region, partial, regions[region].include?(options[:after]) ? options.dup : {}) unless regions[region].include?(partial)
       end
     end
 

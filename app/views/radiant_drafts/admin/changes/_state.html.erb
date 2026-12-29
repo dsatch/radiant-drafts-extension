@@ -1,0 +1,14 @@
+<%# Where a change or set is at. Local: item. %>
+<% words = "radiant_drafts" %>
+<% unless item.waiting? || undoing? %>
+  <p id="state">
+    <strong><%= drafts_state(item) %>.</strong>
+    <% if item.scheduled? %><%= t("#{words}.scheduled_for", time: drafts_time(item.go_live_at)) %><% end %>
+    <% if item.decided_at %><%= t("#{words}.decided_by", name: item.decided_by_name, time: drafts_when(item.decided_at)) %><% end %>
+    <% if item.is_a?(RadiantDrafts::Change) && item.undone_at %><%= t("#{words}.undone_by", name: item.undone_by_name, time: drafts_when(item.undone_at)) %><% end %>
+    <%= item.decision %>
+  </p>
+<% end %>
+<% if item.held.present? && item.waiting? %><div class="look" id="held"><strong><%= t("#{words}.held.title") %></strong> <%= item.held %></div><% end %>
+<% if item.note.present? %><p id="note">&ldquo;<%= item.note %>&rdquo;</p><% end %>
+<% if item.open? && item.go_live_at %><p id="wanted_time"><%= t("#{words}.wanted_for", time: drafts_time(item.go_live_at)) %></p><% end %>

@@ -1,121 +1,48 @@
 <% words = "radiant_drafts" %>
-<% @page_title = @change.page.title + " - " + t("#{words}.title") + " - " + default_page_title %>
-<% deciding = RadiantDrafts.can_decide?(current_user, @change.page) && (@change.waiting? || undoing?) %>
-<% clashing = merge.clashes.any? && (@change.open? || undoing?) %>
+<% change, merge = @change, @merge %>
+<% @page_title = change.title + " - " + t("#{words}.title") + " - " + default_page_title %>
+<% in_set = change.set && (change.open? || change.scheduled?) %>
+<% deciding = !in_set && RadiantDrafts.can_decide?(current_user, change) && (change.waiting? || undoing?) %>
+<% clashing = merge.clashes.any? && (change.open? || undoing?) %>
 <%= render "radiant_drafts/admin/changes/style" %>
 
 <div class="changes">
   <p><%= link_to t("#{words}.back"), admin_changes_path %></p>
-  <h1><%= undoing? ? t("#{words}.undo_title", title: @change.page.title) : @change.page.title %></h1>
+  <h1><%= undoing? ? t("#{words}.undo_title", title: change.title) : change.title %></h1>
   <p class="soft">
-    <%= @change.page.path %> &middot;
-    <%= t("#{words}.made_by", name: @change.author_name, time: drafts_when(@change.sent_at || @change.updated_at)) %>
-    <% if @change.edited_by_name %>&middot; <%= t("#{words}.edited_by", name: @change.edited_by_name) %><% end %>
-    &middot; <%= link_to t("#{words}.edit_page"), edit_admin_page_path(@change.page_id) %>
+    <%= drafts_kind(change) %> &middot;
+    <%= t("#{words}.made_by", name: change.author_name, time: drafts_when(change.sent_at || change.updated_at)) %>
+    <% if change.edited_by_name %>&middot; <%= t("#{words}.edited_by", name: change.edited_by_name) %><% end %>
+    <% if change.subject && (!change.design? || RadiantDrafts.designer?(current_user)) %>&middot; <%= link_to t("#{words}.edit_#{change.design? ? 'design' : 'page'}"), drafts_form_path(change) %><% end %>
   </p>
-
-  <% unless @change.waiting? || undoing? %>
-    <p id="state">
-      <strong><%= drafts_state(@change) %>.</strong>
-      <% if @change.decided_at %><%= t("#{words}.decided_by", name: @change.decided_by_name, time: drafts_when(@change.decided_at)) %><% end %>
-      <% if @change.undone_at %><%= t("#{words}.undone_by", name: @change.undone_by_name, time: drafts_when(@change.undone_at)) %><% end %>
-      <%= @change.decision %>
-    </p>
+  <% if change.set %>
+    <p id="in_set"><%= t("#{words}.sets.#{in_set ? 'in' : 'was_in'}") %>
+      <%= change.set.visible_to?(current_user) ? link_to(change.set.name, admin_change_set_path(change.set)) : change.set.name %></p>
   <% end %>
-  <% if @change.note %><p id="note">&ldquo;<%= @change.note %>&rdquo;</p><% end %>
 
-  <% findings = @change.open? ? RadiantDrafts::CloserLook.new(merge).findings : [] %>
-  <% if findings.any? %>
-    <div class="look">
-      <strong><%= t("#{words}.look") %></strong>
-      <ul><% findings.each do |kind, what| %><li><%= t("#{words}.findings.#{kind}", what: what) %></li><% end %></ul>
+  <%= render "radiant_drafts/admin/changes/state", item: change %>
+  <%= render "radiant_drafts/admin/changes/closer_look", change: change, merge: merge %>
+
+  <% previews = !undoing? && !change.declined? && !(change.design? && (change.kind == "javascript" || change.new_one?)) %>
+  <% if merge.changed.any? %>
+    <%# The choices have to be on show for the browser to ask for them. %>
+    <%= render "radiant_drafts/admin/changes/views", side: !(clashing && merge.changed == merge.clashes), preview: previews %>
+  <% end %>
+  <%= form_with url: undoing? ? undo_admin_change_path(change) : approve_admin_change_path(change), method: :put, id: "decide" do %>
+    <%= hidden_field_tag :seen, merge.fingerprint, id: nil %>
+    <div class="items">
+      <%= render "radiant_drafts/admin/changes/comparison", change: change, merge: merge, deciding: deciding, name: "choices" %>
+      <% if merge.changed.any? %><%= render "radiant_drafts/admin/changes/key" %><% end %>
     </div>
   <% end %>
+  <% if merge.changed.any? && previews %><%= render "radiant_drafts/admin/changes/preview", change: change, clashing: clashing %><% end %>
 
-  <%# The choices have to be on show for the browser to ask for them. %>
-  <% if merge.changed.empty? %>
-    <p><%= t("#{words}.#{undoing? ? 'nothing_to_undo' : 'same_already'}") %></p>
+  <% editing = link_to t("#{words}.#{change.by?(current_user) ? 'keep_editing' : 'edit_first'}"), drafts_form_path(change, change: change.id), class: "button" if change.editable_by?(current_user) && change.subject_class %>
+  <% if in_set %>
+    <div class="decide"><%= editing %></div>
   <% else %>
-    <fieldset class="views">
-      <label><%= radio_button_tag :view, "marked", true %> <%= t("#{words}.views.marked") %></label>
-      <% unless clashing && merge.changed == merge.clashes %><label><%= radio_button_tag :view, "side" %> <%= t("#{words}.views.side") %></label><% end %>
-      <% unless undoing? || @change.declined? %><label><%= radio_button_tag :view, "preview" %> <%= t("#{words}.views.preview") %></label><% end %>
-    </fieldset>
-
-    <%= form_with url: undoing? ? undo_admin_change_path(@change) : approve_admin_change_path(@change), method: :put, id: "decide" do %>
-      <%= hidden_field_tag :seen, merge.fingerprint, id: nil %>
-      <div class="items">
-        <% merge.changed.each do |key| %>
-          <% was, now, wanted = [merge.was(key), merge.now(key), merge.wanted(key)].map { |item| item.nil? ? "" : drafts_text(key, item) } %>
-          <div class="item">
-            <strong><%= drafts_label(key, merge.wanted(key) || merge.now(key)) %></strong>
-            <% if merge.wanted(key).nil? && !RadiantDrafts::Snapshot.detail?(key) %><%= t("#{words}.removed") %><% end %>
-            <% if merge.now(key).nil? && !RadiantDrafts::Snapshot.detail?(key) %><%= t("#{words}.added") %><% end %>
-            <% if clashing && merge.clashes.include?(key) %>
-              <p><%= t("#{words}.clash") %></p>
-              <div class="two">
-                <% [["live", now, merge.now(key)], ["change", wanted, merge.wanted(key)]].each do |choice, text, item| %>
-                  <label class="pick">
-                    <% if deciding %><%= radio_button_tag "choices[#{key}]", choice, false, required: true, id: nil %><% end %>
-                    <%= t("#{words}.choices.#{undoing? && choice == 'change' ? 'before' : choice}") %>
-                    <div class="text"><%= item.nil? ? t("#{words}.taken_off") : drafts_marked(was, text) %></div>
-                  </label>
-                <% end %>
-              </div>
-              <p class="soft"><%= t("#{words}.#{undoing? ? 'clash_undo_help' : 'clash_help'}") %></p>
-            <% else %>
-              <div class="text marked"><%= drafts_marked(now, wanted) %></div>
-              <div class="two side">
-                <div><%= t("#{words}.sides.now") %><div class="text"><%= now %></div></div>
-                <div><%= t("#{words}.sides.then") %><div class="text"><%= wanted %></div></div>
-              </div>
-            <% end %>
-          </div>
-        <% end %>
-        <p class="soft">
-          <ins><%= t("#{words}.added_key") %></ins> &nbsp; <del><%= t("#{words}.removed_key") %></del> &nbsp;
-          <%= t("#{words}.unchanged") %>
-        </p>
-      </div>
-    <% end %>
-    <% unless undoing? || @change.declined? %>
-      <div class="preview">
-        <iframe sandbox="allow-same-origin" loading="lazy" src="<%= preview_admin_change_path(@change) %>" title="<%= t("#{words}.preview_of", title: @change.page.title) %>"></iframe>
-        <p class="soft"><%= t("#{words}.preview_help") %> <%= t("#{words}.preview_clash") if clashing %></p>
-      </div>
-    <% end %>
-  <% end %>
-
-  <div class="decide">
-    <% if undoing? %>
-      <% if merge.changed.any? %><%= button_tag t("#{words}.undo_now"), type: "submit", form: "decide", class: "button" %><% end %>
-      <%= link_to t("cancel"), admin_change_path(@change) %>
-    <% elsif @change.open? %>
-      <% if deciding %>
-        <% if merge.changed.any? %><%= button_tag t("#{words}.approve"), type: "submit", form: "decide", class: "button", onclick: ("document.getElementById('view_marked').checked = true" if clashing) %><% end %>
-      <% elsif @change.later? %>
-        <%= button_to t("#{words}.form.send"), send_for_approval_admin_change_path(@change), method: :put, class: "button" %>
-      <% end %>
-      <%= link_to t("#{words}.#{@change.by?(current_user) ? 'keep_editing' : 'edit_first'}"), edit_admin_page_path(@change.page_id, change: @change.id), class: "button" if @change.editable_by?(current_user) %>
-      <% if @change.by?(current_user) %>
-        <% if @change.waiting? %><%= button_to t("#{words}.take_back"), take_back_admin_change_path(@change), method: :put, class: "button" %><% end %>
-        <%= button_to t("#{words}.discard"), admin_change_path(@change), method: :delete, class: "button",
-                      form: { onsubmit: "return confirm(#{t("#{words}.confirm_discard").to_json})" } %>
-      <% end %>
-    <% elsif @change.approved? && RadiantDrafts.can_decide?(current_user, @change.page) %>
-      <%= link_to t("#{words}.undo"), undo_admin_change_path(@change), class: "button" %>
-    <% end %>
-  </div>
-  <% if @change.waiting? %><p class="soft"><%= t("#{words}.#{deciding ? 'approving' : 'waiting_help'}") %></p><% end %>
-
-  <% if deciding && @change.waiting? %>
-    <details id="decline">
-      <summary><%= t("#{words}.decline") %></summary>
-      <%= form_with url: decline_admin_change_path(@change), method: :put do %>
-        <%= label_tag :decision, t("#{words}.why", name: @change.author_name) %>
-        <%= text_area_tag :decision, nil, rows: 3, maxlength: 2000 %>
-        <%= button_tag t("#{words}.decline_now"), type: "submit", class: "button" %>
-      <% end %>
-    </details>
+    <%= render "radiant_drafts/admin/changes/decide", item: change, deciding: deciding, any: merge.changed.any?, clashing: clashing, editing: editing,
+               address: ->(what) { polymorphic_path([what, :admin, :change].compact, id: change.id) },
+               discard: t("#{words}.discard"), confirm: t("#{words}.confirm_discard") %>
   <% end %>
 </div>

@@ -1,0 +1,51 @@
+<%# The buttons for a change or set. Locals: item, address (for its actions), deciding, any, clashing. %>
+<% words = "radiant_drafts" %>
+<% own = item.by?(current_user) %>
+<% if deciding && !undoing? && any %>
+  <p>
+    <%= label_tag :go_live_at, t("#{words}.go_live_at") %>
+    <%= datetime_local_field_tag :go_live_at, drafts_time_value(item.go_live_at), form: "decide", class: "textbox", style: "width: auto" %>
+    <span class="soft"><%= t("#{words}.go_live_help", zone: drafts_zone) %></span>
+  </p>
+<% end %>
+<div class="decide">
+  <% if undoing? %>
+    <% if any %><%= button_tag t("#{words}.undo_now"), type: "submit", form: "decide", class: "button" %><% end %>
+    <%= link_to t("cancel"), address[nil] %>
+  <% elsif item.open? %>
+    <% if deciding %>
+      <% if any %><%= button_tag t("#{words}.approve"), type: "submit", form: "decide", class: "button", onclick: ("document.getElementById('view_marked').checked = true" if clashing) %><% end %>
+    <% elsif item.later? && own %>
+      <%= button_to t("#{words}.form.send"), address[:send_for_approval], method: :put, class: "button" %>
+    <% end %>
+    <% if local_assigns[:editing] %><%= editing %><% end %>
+    <% if own && item.waiting? %><%= button_to t("#{words}.take_back"), address[:take_back], method: :put, class: "button" %><% end %>
+    <% if own && local_assigns[:discard] %>
+      <%= button_to discard, address[nil], method: :delete, class: "button", form: { onsubmit: "return confirm(#{confirm.to_json})" } %>
+    <% end %>
+  <% elsif item.scheduled? && RadiantDrafts.can_decide?(current_user, item) %>
+    <%= button_to t("#{words}.unschedule"), address[:unschedule], method: :put, class: "button" %>
+  <% elsif item.approved? && RadiantDrafts.can_decide?(current_user, item) %>
+    <%= link_to t("#{words}.#{item.is_a?(RadiantDrafts::ChangeSet) ? 'undo_set' : 'undo'}"), address[:undo], class: "button" %>
+  <% end %>
+</div>
+<% if item.waiting? && !undoing? %><p class="soft"><%= t("#{words}.#{deciding ? 'approving' : 'waiting_help'}") %></p><% end %>
+<% if own && item.open? && !deciding %>
+  <%= form_with url: address[:time], method: :put, id: "time" do %>
+    <%= label_tag :go_live_at, t("#{words}.your_time") %>
+    <%= datetime_local_field_tag :go_live_at, drafts_time_value(item.go_live_at), class: "textbox", style: "width: auto" %>
+    <%= button_tag t("#{words}.save_time"), type: "submit", class: "button" %>
+    <span class="soft"><%= t("#{words}.your_time_help", zone: drafts_zone) %></span>
+  <% end %>
+<% end %>
+
+<% if deciding && item.waiting? %>
+  <details id="decline">
+    <summary><%= t("#{words}.decline") %></summary>
+    <%= form_with url: address[:decline], method: :put do %>
+      <%= label_tag :decision, t("#{words}.why", name: item.author_name) %>
+      <%= text_area_tag :decision, nil, rows: 3, maxlength: 2000 %>
+      <%= button_tag t("#{words}.decline_now"), type: "submit", class: "button" %>
+    <% end %>
+  </details>
+<% end %>

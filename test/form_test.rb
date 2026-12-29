@@ -179,7 +179,7 @@ class FormTest < ActionDispatch::IntegrationTest
     change(@walk, by: @mere, title: "B")
     change(@walk, by: @mere, state: "later", title: "C")
     get @address
-    assert_equal ["Mere has a change to this page waiting for approval."], css_select(".drafts-notice").map { _1.text.squish }
+    assert_equal ["Mere has a change to this waiting for approval."], css_select(".drafts-notice").map { _1.text.squish }
     sign_in @admin
     get @address
     assert_select ".drafts-notice a", "See it"

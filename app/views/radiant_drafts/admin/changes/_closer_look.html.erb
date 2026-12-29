@@ -1,0 +1,28 @@
+<%# What to look at closely, and which pages a design affects. Locals: change, merge. %>
+<% words = "radiant_drafts" %>
+<% if !undoing? && (change.open? || change.scheduled?) %>
+  <% findings = RadiantDrafts::CloserLook.new(merge, change.kind).findings %>
+  <% if findings.any? %>
+    <div class="look">
+      <strong><%= t("#{words}.look") %></strong>
+      <ul><% findings.each do |kind, what| %><li><%= t("#{words}.findings.#{kind}", what: what) %></li><% end %></ul>
+    </div>
+  <% end %>
+<% end %>
+<% if change.design? && change.subject && !change.declined? %>
+  <% pages = RadiantDrafts::Affected.new(change.subject).pages %>
+  <% if pages.empty? %>
+    <p class="affected"><%= t("#{words}.affects.none") %></p>
+  <% else %>
+    <details class="affected">
+      <summary><%= t("#{words}.affects.pages", count: pages.size) %></summary>
+      <ul>
+        <% pages.first(50).each do |page| %>
+          <li><%= page.title %><% unless undoing? || change.kind == "javascript" %> &middot; <%= link_to t("#{words}.affects.preview"), preview_admin_change_path(change, on: page.id), target: "preview_#{change.id}", onclick: "document.getElementById('view_preview').click()", data: { turbo: false } %><% end %></li>
+        <% end %>
+        <% if pages.size > 50 %><li><%= t("#{words}.affects.more", count: pages.size - 50) %></li><% end %>
+      </ul>
+      <p class="soft"><%= t("#{words}.affects.help") %></p>
+    </details>
+  <% end %>
+<% end %>

@@ -18,7 +18,16 @@ module RadiantDrafts
   def approver?(user) = !!user && (user.admin? || user.approves_changes?)
 
   # Approving puts a change on the site, so it needs a page they could edit.
-  def can_decide?(user, page) = approver?(user) && can_edit?(user, page)
+  # For a page or design, or a change or set of them.
+  def can_decide?(user, thing)
+    return false unless approver?(user)
+
+    subjects = thing.respond_to?(:changes_in) ? thing.changes_in.map(&:subject_or_new) : [thing]
+    subjects.any? && subjects.all? { _1 && can_edit?(user, _1) }
+  end
+
+  # Who Radiant lets change layouts, snippets, stylesheets and scripts.
+  def designer?(user) = user.admin? || user.designer?
 
   # Whether somebody has to send their changes for approval.
   def asks?(user)
@@ -30,7 +39,14 @@ module RadiantDrafts
   # With the page permissions extension, somebody who's neither an
   # administrator nor a designer edits only their reader groups' pages.
   def limited?(user) = !(user.admin? || user.designer?) && !!defined?(::RadiantPageReaderGroupPermissions)
-  def can_edit?(user, page) = !limited?(user) || page.editable_by_reader?(::RadiantReader::Reader.for_user(user))
+  def can_edit?(user, record)
+    return designer?(user) if !record.is_a?(::Page) || Snapshot.sheet?(record)
+
+    !limited?(user) || record.editable_by_reader?(::RadiantReader::Reader.for_user(user))
+  end
+
+  # The site's own time, for times to go live.
+  def zone = Radiant::Config["local.timezone"].presence&.then { ActiveSupport::TimeZone[_1]&.name } || Time.zone_default&.name || "UTC"
 
   def who_asks = CHOICES.find { _1 == Radiant::Config[WHO_ASKS] } || CHOICES.first
   def emails? = Radiant::Config[EMAILS] != "false"

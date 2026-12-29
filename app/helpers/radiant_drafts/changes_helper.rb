@@ -41,6 +41,25 @@ module RadiantDrafts
       end)
     end
 
+    FORMS = { "page" => :page, "layout" => :layout, "snippet" => :snippet, "stylesheet" => :style, "javascript" => :script }.freeze
+
+    # The form for what a change is to, or for something new.
+    def drafts_form_path(change, **extra)
+      form = FORMS.fetch(change.kind)
+      change.new_one? ? public_send(:"new_admin_#{form}_path", **extra) : public_send(:"edit_admin_#{form}_path", change.subject_id, **extra)
+    end
+
+    # A page's address, or what kind of thing it is.
+    def drafts_kind(change)
+      return change.subject&.path.to_s unless change.design?
+
+      t("radiant_drafts.kinds.#{change.kind}") + (" #{t('radiant_drafts.added')}" if change.new_one? && !change.undone?).to_s
+    end
+
+    def drafts_zone = ActiveSupport::TimeZone[RadiantDrafts.zone].name.split("/").last.tr("_", " ")
+    def drafts_time(time) = l(time.in_time_zone(RadiantDrafts.zone), format: :timestamp)
+    def drafts_time_value(time) = time&.in_time_zone(RadiantDrafts.zone)&.strftime("%Y-%m-%dT%H:%M")
+
     def drafts_state(change) = t("radiant_drafts.states.#{change.state}")
 
     def drafts_when(time) = time ? l(time, format: :timestamp) : ""

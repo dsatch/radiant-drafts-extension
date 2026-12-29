@@ -1,0 +1,6 @@
+<% words = "radiant_drafts.views" %>
+<fieldset class="views">
+  <label><%= radio_button_tag :view, "marked", true %> <%= t("#{words}.marked") %></label>
+  <% if side %><label><%= radio_button_tag :view, "side" %> <%= t("#{words}.side") %></label><% end %>
+  <% if preview %><label><%= radio_button_tag :view, "preview" %> <%= t("#{words}.preview") %></label><% end %>
+</fieldset>

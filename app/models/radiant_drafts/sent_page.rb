@@ -1,5 +1,5 @@
 module RadiantDrafts
-  # What the page form sent, keeping only what a change can include. The rest
+  # What a page's form sent, or a layout's, snippet's, stylesheet's or script's, keeping only what a change can include. The rest
   # is left out before it reaches the page: Radiant saves some of it, such as
   # the groups that may see the page, as soon as it's assigned.
   class SentPage
@@ -9,9 +9,9 @@ module RadiantDrafts
     end
 
     def attributes
-      sent = @params.slice(*Snapshot::DETAILS)
+      sent = @params.slice(*Snapshot.details(@page))
       sent.delete("published_at") if same_day?(sent["published_at"])
-      Snapshot::RECORDS.each_value { |records| sent["#{records}_attributes"] = records_sent(records) }
+      Snapshot.record_kinds(@page).each_value { |records| sent["#{records}_attributes"] = records_sent(records) }
       sent["page_attachments_attributes"] = files_sent if Snapshot.files?(@page)
       sent.compact
     end
