@@ -11,6 +11,9 @@ module RadiantDrafts
       embedded: /<(?:iframe|object|embed|base|link|meta)\b/i
     }.freeze
 
+    # Characters that don't show, or that turn the words after them around.
+    UNSEEN = /[\u00AD\u200B\u200E\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF\u{E0000}-\u{E007F}]/
+
     def initialize(merge, kind = "page")
       @merge, @kind = merge, kind
       @live, @result = merge.live, merge.result
@@ -21,10 +24,11 @@ module RadiantDrafts
       kinds = FINDS.filter_map { |kind, pattern| [kind] if more?(pattern) }
       kinds << [:tags, new_ones(RADIUS_TAGS).join("  ")] if new_ones(RADIUS_TAGS).any?
       kinds << [:links, new_hosts.join(", ")] if new_hosts.any?
+      kinds << [:hidden] if more?(UNSEEN)
       kinds << [:script_file] if @kind == "javascript"
       kinds << [:renamed] if @live.any? && (altered?("name") || (@kind != "page" && altered?("slug")))
-      kinds << [:address] if @kind == "page" && altered?("slug")
-      kinds << [:type] if altered?("class_name")
+      kinds << [:address] if @live.any? && @kind == "page" && altered?("slug")
+      kinds << [:type] if @live.any? && altered?("class_name")
       kinds << [:off_site] if @live["status_id"] == published && @result["status_id"] != published
       kinds << [:on_site] if @live["status_id"] != published && @result["status_id"] == published
       gone = (@live.keys - @result.keys).reject { Snapshot.detail?(_1) }.map { @live[_1]["name"] }
@@ -45,6 +49,7 @@ module RadiantDrafts
 
     # Whole scripts, as altering what's inside one matters as well.
     def matching(text, pattern)
+      return text.scan(pattern) if pattern == UNSEEN
       return text.scan(/<[^>]*>?/).grep(pattern) unless pattern == FINDS[:scripts]
 
       text.scan(%r{<script\b.*?(?:</script>|\z)|<[^>]*>?|javascript:[^\s"'<>]*}mi).grep(pattern)

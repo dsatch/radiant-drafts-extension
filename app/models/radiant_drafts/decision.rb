@@ -97,6 +97,23 @@ module RadiantDrafts
       hold_back(I18n.t("radiant_drafts.held.failed"))
     end
 
+    # Keeps so many decided changes to each thing, and so many of each kind
+    # that came to nothing, and so are to nothing. Never forgets the ones that
+    # are being decided, which are about to be shown.
+    #
+    # Withdrawn ones are counted apart, or an assistant could suggest and
+    # withdraw until there was nothing left that a person could undo.
+    def forget_oldest
+      extra = @changes.map { [_1.kind, _1.subject_id] }.uniq.flat_map do |kind, subject_id|
+        decided = Change.decided.where(kind: kind, subject_id: subject_id).latest
+        [decided.where.not(state: "withdrawn"), decided.where(state: "withdrawn")].flat_map { _1.pluck(:id).drop(RadiantDrafts.keep) }
+      end - @changes.map(&:id)
+      return if extra.empty?
+
+      Change.where(id: extra).delete_all
+      ChangeSet.where.missing(:changes_in).delete_all
+    end
+
     private
 
     def hold_back(why)
@@ -145,10 +162,13 @@ module RadiantDrafts
     # The change is let go of first, as what belongs to a layout goes with it.
     def take_away(change, merge)
       record = change.subject
-      change.refuse(:used_since) unless record && merge.live == change.after && Affected.new(record).none?
+      change.refuse(:used_since) unless record && merge.live == change.after && unused?(change, record)
       change.update!(subject_id: nil, title: change.title)
       record.destroy!
     end
+
+    # Deleting a page would take those below it as well.
+    def unused?(change, record) = change.design? ? Affected.new(record).none? : record.children.none?
 
     # Snippets, and other records that include Radiant's UserActionStamps, keep
     # who last saved them. The visitor whose visit put a change live had
@@ -159,19 +179,6 @@ module RadiantDrafts
       Current.set(asker: nil) { yield }
     ensure
       UserActionObserver.current_user = was
-    end
-
-    # Keeps so many decided changes to each thing, and so many of each kind
-    # that came to nothing, and so are to nothing. Never forgets the ones that
-    # are being decided, which are about to be shown.
-    def forget_oldest
-      extra = @changes.map { [_1.kind, _1.subject_id] }.uniq.flat_map do |kind, subject_id|
-        Change.decided.where(kind: kind, subject_id: subject_id).latest.pluck(:id).drop(RadiantDrafts.keep)
-      end - @changes.map(&:id)
-      return if extra.empty?
-
-      Change.where(id: extra).delete_all
-      ChangeSet.where.missing(:changes_in).delete_all
     end
 
     def refuse(reason) = @changes.first.refuse(reason)

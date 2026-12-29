@@ -16,6 +16,15 @@ module RadiantDrafts
       super
     end
 
+    # A new page that an assistant has suggested.
+    def new
+      return super unless params[:change]
+
+      @page = self.model = ::Page.new
+      open_change
+      response_for :new
+    end
+
     # A form that has a change open never saves the live page, whichever button
     # was pressed.
     def update
@@ -34,6 +43,7 @@ module RadiantDrafts
     # A page made by somebody who has to ask starts as a draft (Guard), and
     # opens again so that they can send it.
     def create
+      return keep_change if params[:drafts_change].present?
       return super unless Current.asker && sent_on_site?
 
       params[:continue] ||= "1"

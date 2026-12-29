@@ -23,7 +23,7 @@
   <%= render "radiant_drafts/admin/changes/state", item: change %>
   <%= render "radiant_drafts/admin/changes/closer_look", change: change, merge: merge %>
 
-  <% previews = !undoing? && !change.declined? && !(change.design? && (change.kind == "javascript" || change.new_one?)) %>
+  <% previews = !undoing? && !change.declined? && !change.withdrawn? && !(change.design? && (change.kind == "javascript" || change.new_one?)) %>
   <% if merge.changed.any? %>
     <%# The choices have to be on show for the browser to ask for them. %>
     <%= render "radiant_drafts/admin/changes/views", side: !(clashing && merge.changed == merge.clashes), preview: previews %>
@@ -37,7 +37,7 @@
   <% end %>
   <% if merge.changed.any? && previews %><%= render "radiant_drafts/admin/changes/preview", change: change, clashing: clashing %><% end %>
 
-  <% editing = link_to t("#{words}.#{change.by?(current_user) ? 'keep_editing' : 'edit_first'}"), drafts_form_path(change, change: change.id), class: "button" if change.editable_by?(current_user) && change.subject_class %>
+  <% editing = link_to t("#{words}.#{change.written_by?(current_user) ? 'keep_editing' : 'edit_first'}"), drafts_form_path(change, change: change.id), class: "button" if change.editable_by?(current_user) && change.subject_class %>
   <% if in_set %>
     <div class="decide"><%= editing %></div>
   <% else %>

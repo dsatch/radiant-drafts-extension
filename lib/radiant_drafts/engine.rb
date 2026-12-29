@@ -55,6 +55,7 @@ module RadiantDrafts
       ::Admin::UsersController.prepend(ApprovalTick) unless ::Admin::UsersController < ApprovalTick
       ::ApplicationController.prepend(Asking) unless ::ApplicationController < Asking
       ::ApplicationHelper.prepend(TabCount) unless ::ApplicationHelper < TabCount
+      Suggestions.register if defined?(::RadiantAssistant)
       Engine.guard
       Engine.define_settings
       Engine.add_admin_regions
@@ -83,7 +84,8 @@ module RadiantDrafts
     def self.define_settings(definitions = ::Radiant::Config.definitions)
       { WHO_ASKS => "Who has to send changes for approval: nobody, limited (people who are neither administrators nor designers) or everybody (who can't approve)",
         EMAILS => "Emails people who can approve when a change is sent, and its author when it's decided",
-        KEEP => "How many decided changes to keep for each page" }.each do |key, notes|
+        KEEP => "How many decided changes to keep for each page",
+        MOST_WAITING => "How many changes each assistant can have waiting at once" }.each do |key, notes|
         next if definitions[key] && !definitions[key].empty?
 
         definitions[key] = ::Radiant::Config::Definition.new(notes: notes, definer: "radiant_drafts")

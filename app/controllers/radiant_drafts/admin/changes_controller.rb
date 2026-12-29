@@ -76,6 +76,9 @@ module RadiantDrafts
       def close_off
         response.headers.delete("Location")
         response.headers["Content-Security-Policy"] = "sandbox allow-same-origin; script-src 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'self'"
+        # A picture's address could carry what an assistant has read to another
+        # site, as soon as somebody looks at the preview.
+        response.headers["Content-Security-Policy"] += "; default-src 'self' data: 'unsafe-inline'" if @change.changes_with.any?(&:by_assistant?)
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Cache-Control"] = "no-store"
         response.status = 200 if response.status.between?(300, 399)

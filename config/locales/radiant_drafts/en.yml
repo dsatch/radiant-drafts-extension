@@ -26,7 +26,11 @@ en:
       approved: "Approved"
       declined: "Turned down"
       undone: "Undone"
+      withdrawn: "Withdrawn"
     made_by: "%{name}, %{time}"
+    new_page: "New page"
+    by_assistant: "An AI assistant wrote this."
+    by_assistant_help: "Read all of it. An assistant can make things up, and can be misled by words on a page."
     edited_by: "edited by %{name}"
     edit_page: "Edit the page"
     edit_design: "Edit it"
@@ -89,9 +93,10 @@ en:
       covers_design: "These leave the site as it is until the change is approved."
       has_to_ask_design: "Changes to this have to be approved. Make them here, then send them. The site stays as it is until then."
       has_to_ask: "Changes to this page have to be approved. Make them here, then send them. The site stays as it is until then."
+      covers_new: "The page isn't made until this is approved. Who can see it isn't included, so set that afterwards."
       not_on_site: "This page isn't on the site yet, so you can save it as you go. When it's ready, set its Status to Published and send it for approval."
       editing_own: "You're editing your change."
-      editing: "You're editing %{name}'s change."
+      editing: "You're editing a change by %{name}."
       not_live: "What's on the site stays as it is."
       clashes: "What's on the site has changed since this change was started. What you save here is what will be put up for approval, so check it against this:"
       now: "%{name}, on the site now"
@@ -99,10 +104,11 @@ en:
       waiting_own: "Your change to this is waiting for approval."
       waiting: "%{name} has a change to this waiting for approval."
       scheduled_own: "Your change to this goes live at %{time}. If this is altered before then, the change will wait to be approved again."
-      scheduled: "%{name}'s change to this goes live at %{time}. If this is altered before then, the change will wait to be approved again."
+      scheduled: "A change to this by %{name} goes live at %{time}. If this is altered before then, the change will wait to be approved again."
       see: "See it"
     details:
       title: "Title"
+      parent_id: "Under"
       name: "Name"
       content: "Contents"
       content_type: "Content type"
@@ -122,12 +128,14 @@ en:
     added: "(new)"
     taken_off: "It isn't there any more."
     gone_file: "A file that's been deleted"
+    gone_page: "A page that's been deleted"
     gone_layout: "A layout that's been deleted"
     look: "Look closely at"
     findings:
       scripts: "A script is added or altered. It would run for everybody who visits."
       forms: "A form is added or altered. Check where it sends what people type."
       embedded: "Something from elsewhere is embedded, or settings in the page's head are altered."
+      hidden: "There are characters in it that don't show, or that can make words read differently from how they're written."
       tags: "Radius tags added: %{what}"
       links: "Addresses on other sites: %{what}"
       script_file: "This is a script. It runs for everybody who visits a page that uses it."
@@ -159,6 +167,7 @@ en:
       before: "As it was before the change"
     preview_of: "Preview of %{title}"
     preview_help: "Scripts and forms don't work in the preview, so parts of the page that need them can look different."
+    preview_assistant: "Pictures from other sites are left out, as an assistant suggested this."
     preview_design: "It shows one of the pages that use this. Choose another from the list above."
     nothing_to_preview: "There's no page on the site that shows this, so it can't be previewed."
     preview_clash: "Where both have changed, it shows this change."
@@ -214,6 +223,8 @@ en:
       none_ticked: "Tick some of your changes that haven't been sent, then put them together."
       same_twice: "A set can have only one change to each page, layout, snippet, stylesheet or script."
       time: "That time couldn't be understood. Nothing has been changed."
+      not_yours_now: "A person has worked on this suggestion since, so only a person can take it back."
+      nothing_above: "The page it was to go under has been deleted."
       used_since: "It was new, and has been altered or used since, so it can't be undone here. If nothing needs it now, delete it."
       too_much: "An administrator has to decide this one, as it changes something only they can."
       needs_approval: "That would change the site, so it has to be approved. Edit the page and send your change for approval, or ask somebody who can approve changes."
@@ -227,7 +238,7 @@ en:
       title: "Settings for changes"
       save: "Save settings"
       saved: "The settings have been saved."
-      wrong: "Those settings weren't saved. The number to keep has to be from 1 to 999."
+      wrong: "Those settings weren't saved. Each number has to be from 1 to 999."
       who: "Who has to ask"
       who_about: "Who has to send their changes for approval, instead of changing the site directly?"
       choices:
@@ -252,7 +263,31 @@ en:
       keep: "Undoing"
       keep_label: "Decided changes to keep for each page, layout and so on"
       keep_about: "The same goes for new layouts and the like that were turned down or undone. Older ones are deleted, and can't be undone or looked back at after that."
+      assistants: "AI assistants"
+      assistants_on: "People can let their own assistant suggest changes, which wait here like any other."
+      assistants_off: "Assistants can't suggest changes on this site."
+      assistants_where: "Change this under Settings, Assistant"
+      most_waiting: "Suggestions each assistant can have waiting at once"
+      assistants_email: "What assistants suggest is gathered into one email a day, and not sent each time."
     email:
+      assistants:
+        subject:
+          one: "An assistant has suggested a change"
+          other: "Assistants have suggested %{count} changes"
+        body:
+          one: "An AI assistant has suggested this, and it's waiting for approval:"
+          other: "AI assistants have suggested these, and they're waiting for approval:"
+        read: "Nothing changes on the site until somebody approves it. Read each one first: an assistant can be wrong, and can be misled by words on a page."
+      your_assistant:
+        approved:
+          subject: "Your assistant's change to %{title} was approved"
+          body: "%{by} approved your assistant's change to “%{title}”. It's on the site now."
+        scheduled:
+          subject: "Your assistant's change to %{title} was approved"
+          body: "%{by} approved your assistant's change to “%{title}”. It goes on the site at %{time}."
+        declined:
+          subject: "Your assistant's change to %{title} was turned down"
+          body: "%{by} turned down your assistant's change to “%{title}”. The site hasn't changed."
       note: "Their note:"
       why: "Why:"
       look: "See it here:"
@@ -270,7 +305,7 @@ en:
         body: "%{by} turned down your change to “%{title}”. The site hasn't changed."
       held:
         subject: "A change to %{title} didn't go live"
-        body: "%{name}'s change to “%{title}” was approved, but didn't go on the site when it was due. It's waiting for approval again."
+        body: "The change by %{name} to “%{title}” was approved, but didn't go on the site when it was due. It's waiting for approval again."
       set:
         sent:
           subject: "Some changes are waiting: %{title}"

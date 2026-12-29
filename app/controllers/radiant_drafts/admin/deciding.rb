@@ -78,7 +78,12 @@ module RadiantDrafts
 
       private
 
-      def not_kept = response.headers["Cache-Control"] = "no-store"
+      # Nor can a preview take its frame to another site.
+      def not_kept
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["Content-Security-Policy"] = "frame-src 'self'" unless request.content_security_policy
+      end
+
       def require_approver = (head(:forbidden) unless RadiantDrafts.can_decide?(current_user, @item))
       def undoing? = action_name == "undo"
       def said(what) = redirect_to(address, status: :see_other, notice: t("radiant_drafts.said.#{what}"))

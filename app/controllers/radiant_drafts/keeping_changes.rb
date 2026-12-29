@@ -74,6 +74,8 @@ module RadiantDrafts
       else
         change.edited_by_name = current_user.name
       end
+      # Whose words they are matters more when they aren't all an assistant's.
+      change.edited_by_name = current_user.name if change.by_assistant?
       change.save!
     end
 

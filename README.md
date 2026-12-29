@@ -16,7 +16,7 @@ Asking can be a choice, or something people have to do.
 for approval** instead of Radiant's own buttons, with a note if you like. Several
 people can each have a change to the same thing. Its form says when one is
 waiting. New layouts, snippets, stylesheets and scripts can wait too, and aren't
-made until they're approved. New pages are made as drafts.
+made until they're approved. A person's new pages are made as drafts.
 
 **The Changes tab.** Everybody sees their own changes. People who can
 approve also see what's been sent for them to decide, with a count on the tab.
@@ -91,6 +91,35 @@ These are checked when anything is saved in the admin, not only by leaving out
 the buttons. Code that writes to the database without Rails' callbacks isn't
 checked.
 
+## AI assistants
+
+With the [assistant extension](https://github.com/dsatch/radiant-assistant-extension),
+people's AI assistants can suggest changes to pages, and new pages. It's off to
+begin with. An administrator allows it under **Settings → Assistant**, and then
+each person allows it for their own connection.
+
+An assistant can suggest, see how its suggestions are going, and withdraw one
+that nobody has worked on. It can't approve, publish, undo or delete, even if it
+belongs to an administrator. Its suggestions wait under Changes, listed as
+"Dean's assistant (Claude)", and a new page isn't made until it's approved.
+
+It has the limits of the person it belongs to, and some of its own:
+
+- It has to give the version of the page it read, so one that's changed since is
+  noticed.
+- Tags that don't exist, or aren't closed, are sent back to it with the reason.
+- It can't change layouts, snippets, stylesheets, scripts or files, a page's
+  layout, type, status or date, page parts that assistants aren't shown, or the
+  fields that say who a group's admins are.
+- It can have one suggestion waiting for each page, and ten altogether. The
+  number is under **Changes → Settings**.
+
+**Read every suggestion before approving it.** An assistant can be wrong, and
+words on a page can mislead it into suggesting something nobody asked for. The
+change says when an assistant wrote it. *Look closely at* also points out
+characters that don't show. Its preview leaves out anything from other sites, as
+a picture's address could send out what the assistant has read.
+
 ## Emails
 
 People who can approve are emailed when a change is sent, and its author when
@@ -98,6 +127,10 @@ somebody else decides it. The emails say what it's to and link to the change, wi
 any note, but don't have the change in them. They're sent from the site's
 `email.address`, or else the first administrator's address. They can be turned
 off under **Changes → Settings**.
+
+What assistants suggest is gathered into one email a day. It goes to everybody who
+can approve something in it, including the person whose assistant it is, at the first
+visit an hour or more after a suggestion is made.
 
 ## What a change includes
 
@@ -121,7 +154,8 @@ Then `bundle install`, copy and run its migrations, and restart.
 
 The last ten decided changes to each page, layout and so on are kept, for
 undoing, and older ones are deleted. The same goes for new layouts, snippets,
-stylesheets and scripts that were turned down or undone. The number is under
+stylesheets and scripts, and suggested pages, that were turned down or undone. Suggestions that an
+assistant withdraws are counted separately. The number is under
 **Changes → Settings**. Changes that haven't been decided are never deleted.
 The list of decided changes is in pages of twenty.
 

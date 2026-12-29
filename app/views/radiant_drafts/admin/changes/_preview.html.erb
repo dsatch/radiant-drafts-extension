@@ -2,5 +2,5 @@
 <% words = "radiant_drafts" %>
 <div class="preview">
   <iframe name="preview_<%= change.id %>" sandbox="allow-same-origin" loading="lazy" src="<%= preview_admin_change_path(change) %>" title="<%= t("#{words}.preview_of", title: change.title) %>"></iframe>
-  <p class="soft"><%= t("#{words}.preview_help") %> <%= t("#{words}.preview_design") if change.design? %> <%= t("#{words}.preview_clash") if clashing %></p>
+  <p class="soft"><%= t("#{words}.preview_help") %> <%= t("#{words}.preview_assistant") if change.changes_with.any?(&:by_assistant?) %> <%= t("#{words}.preview_design") if change.design? %> <%= t("#{words}.preview_clash") if clashing %></p>
 </div>

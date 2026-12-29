@@ -14,10 +14,11 @@ module RadiantDrafts
       on = @change.design? ? design_page(on) : nil
       ::Page.transaction do
         Current.set(asker: nil) do # nothing here is kept
-          sheets = others.filter_map { put(_1) }
-          on ? sheets << put(@change) : nil
+          before = on ? others + [@change] : others
+          # A stylesheet's text has to go in the page itself.
+          sheets = before.map { [_1, put(_1)] }.filter_map { |change, record| ::Page.find(record.id) if change.kind == "stylesheet" }
           process(on ? ::Page.find(on) : changed_page)
-          put_styles_in(sheets.compact)
+          put_styles_in(sheets)
         end
         raise ActiveRecord::Rollback
       end
@@ -35,20 +36,27 @@ module RadiantDrafts
       pages.find { _1.to_s == on.to_s } || pages.first || raise(NothingToShow)
     end
 
-    # Gives a stylesheet, whose text has to go in the page itself.
     def put(change)
       record, merge = change.subject_or_new, change.comparison
       Snapshot.apply(record, Snapshot.of(change.subject), merge.result)
       record.save!(validate: false)
-      ::Page.find(record.id) if change.kind == "stylesheet"
+      record
     end
 
     def changed_page
+      return new_page if @change.new_one?
+
       page, result = ::Page.find(@change.subject_id), @change.comparison.result
       live = Snapshot.of(page)
       attach(page, result[Snapshot::FILES]) if live[Snapshot::FILES] != result[Snapshot::FILES]
       page = page.becomes(::Page.descendant_class(result["class_name"])) if result["class_name"] != live["class_name"]
       Snapshot.apply(page, live, result)
+    end
+
+    def new_page
+      raise NothingToShow if @change.undone? || @change.wanted["parent_id"].nil?
+
+      ::Page.find(put(@change).id)
     end
 
     # Tags find a page's files in the database, so they're put there while

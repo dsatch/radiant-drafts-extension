@@ -6,7 +6,8 @@ module RadiantDrafts
     DETAILS = %w[title slug breadcrumb class_name layout_id status_id published_at].freeze
     DESIGNS = { "Layout" => %w[name content_type content], "Snippet" => %w[name filter_id content] }.freeze
     SHEET = %w[slug].freeze # the rest of a stylesheet or script is set by saving it
-    ALL_DETAILS = (DETAILS + DESIGNS.values.flatten).uniq.freeze
+    NEW_PAGE = %w[parent_id].freeze # where it goes. Moving a page isn't a change
+    ALL_DETAILS = (DETAILS + NEW_PAGE + DESIGNS.values.flatten).uniq.freeze
     FILES = "files".freeze # attached to the page, with the assets extension
     RECORDS = { "part" => :parts, "field" => :fields }.freeze
     NOT_KEPT = %w[id page_id created_at updated_at created_by_id updated_by_id lock_version].freeze
@@ -24,7 +25,7 @@ module RadiantDrafts
     end
 
     def sheet?(record) = record.is_a?(::Page) && !!record.try(:sheet?)
-    def details(record) = DESIGNS[record.class.name] || (sheet?(record) ? SHEET : DETAILS)
+    def details(record) = DESIGNS[record.class.name] || (sheet?(record) ? SHEET : record.new_record? ? DETAILS + NEW_PAGE : DETAILS)
 
     def record_kinds(record)
       return {} unless record.is_a?(::Page)
@@ -54,7 +55,7 @@ module RadiantDrafts
       case name
       when "class_name" then value.presence || "Page"
       when "published_at" then value&.utc&.iso8601(6)
-      when "layout_id", "status_id" then value
+      when "layout_id", "status_id", "parent_id" then value
       when "content" then value.to_s.gsub("\r\n", "\n")
       else value.to_s
       end

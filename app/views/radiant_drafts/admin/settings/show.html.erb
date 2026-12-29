@@ -37,6 +37,15 @@
       <p class="soft"><%= t("#{words}.keep_about") %></p>
     </fieldset>
 
+    <% if defined?(RadiantAssistant) %>
+      <fieldset id="assistants">
+        <legend><%= t("#{words}.assistants") %></legend>
+        <p><%= t("#{words}.assistants_#{RadiantAssistant.on? && RadiantAssistant.suggestions? ? 'on' : 'off'}") %> <%= link_to t("#{words}.assistants_where"), admin_assistant_path %></p>
+        <p><%= label_tag :most_waiting, t("#{words}.most_waiting") %> <%= number_field_tag :most_waiting, @most_waiting, min: 1, max: 999, class: "textbox", style: "width: 5em" %></p>
+        <p class="soft"><%= t("#{words}.assistants_email") %></p>
+      </fieldset>
+    <% end %>
+
     <p><%= button_tag t("#{words}.save"), type: "submit", class: "button" %></p>
   <% end %>
 </div>

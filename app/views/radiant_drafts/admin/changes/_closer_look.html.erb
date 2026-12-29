@@ -1,6 +1,7 @@
 <%# What to look at closely, and which pages a design affects. Locals: change, merge. %>
 <% words = "radiant_drafts" %>
 <% if !undoing? && (change.open? || change.scheduled?) %>
+  <% if change.by_assistant? %><p class="look by_assistant"><strong><%= t("#{words}.by_assistant") %></strong> <%= t("#{words}.by_assistant_help") %></p><% end %>
   <% findings = RadiantDrafts::CloserLook.new(merge, change.kind).findings %>
   <% if findings.any? %>
     <div class="look">
@@ -9,7 +10,7 @@
     </div>
   <% end %>
 <% end %>
-<% if change.design? && change.subject && !change.declined? %>
+<% if change.design? && change.subject && !change.declined? && !change.withdrawn? %>
   <% pages = RadiantDrafts::Affected.new(change.subject).pages %>
   <% if pages.empty? %>
     <p class="affected"><%= t("#{words}.affects.none") %></p>

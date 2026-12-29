@@ -40,12 +40,12 @@
         <div class="items">
           <%= render "radiant_drafts/admin/changes/comparison", change: change, merge: merge, deciding: deciding, name: "choices[#{change.id}]" %>
         </div>
-        <% unless undoing? || change.declined? || merge.changed.empty? || (change.design? && (change.kind == "javascript" || change.new_one?)) %>
+        <% unless undoing? || change.declined? || change.withdrawn? || merge.changed.empty? || (change.design? && (change.kind == "javascript" || change.new_one?)) %>
           <%= render "radiant_drafts/admin/changes/preview", change: change, clashing: merge.clashes.any? && set.open? %>
         <% end %>
         <% unless undoing? %>
           <p>
-            <% if change.editable_by?(current_user) %><%= link_to t("#{words}.#{own ? 'keep_editing' : 'edit_first'}"), drafts_form_path(change, change: change.id) %><% end %>
+            <% if change.editable_by?(current_user) %><%= link_to t("#{words}.#{change.written_by?(current_user) ? 'keep_editing' : 'edit_first'}"), drafts_form_path(change, change: change.id) %><% end %>
             <% if own && set.later? %>&middot; <button type="submit" form="take_out_<%= change.id %>"><%= t("#{words}.sets.take_out") %></button><% end %>
           </p>
         <% end %>

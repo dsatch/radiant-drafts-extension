@@ -13,6 +13,7 @@ module RadiantDrafts
     def drafts_text(key, item)
       case key
       when "layout_id" then item ? Layout.find_by(id: item)&.name || t("radiant_drafts.gone_layout") : t("select.inherit")
+      when "parent_id" then drafts_above(item)
       when "status_id" then Status.find(item)&.name.to_s
       when "class_name" then ::Page.descendants.find { _1.name == item }&.display_name || t("select.normal")
       when "published_at" then item ? l(Time.zone.parse(item), format: :long) : ""
@@ -20,6 +21,8 @@ module RadiantDrafts
       else item.is_a?(Hash) ? drafts_record(item) : item.to_s
       end
     end
+
+    def drafts_above(id) = ::Page.find_by(id: id)&.then { "#{_1.title} (#{_1.path})" } || t("radiant_drafts.gone_page")
 
     # One to a line, so that they're compared one by one.
     def drafts_files(ids)
@@ -46,12 +49,14 @@ module RadiantDrafts
     # The form for what a change is to, or for something new.
     def drafts_form_path(change, **extra)
       form = FORMS.fetch(change.kind)
+      return new_admin_page_child_path(change.wanted["parent_id"], **extra) if change.new_one? && !change.design?
+
       change.new_one? ? public_send(:"new_admin_#{form}_path", **extra) : public_send(:"edit_admin_#{form}_path", change.subject_id, **extra)
     end
 
     # A page's address, or what kind of thing it is.
     def drafts_kind(change)
-      return change.subject&.path.to_s unless change.design?
+      return change.new_one? ? t("radiant_drafts.new_page") : change.subject&.path.to_s unless change.design?
 
       t("radiant_drafts.kinds.#{change.kind}") + (" #{t('radiant_drafts.added')}" if change.new_one? && !change.undone?).to_s
     end

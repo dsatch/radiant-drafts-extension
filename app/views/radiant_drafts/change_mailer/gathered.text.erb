@@ -1,0 +1,14 @@
+<%= @body %>
+
+<% @listed.each do |change, address| %>
+* <%= change.title.squish %> (<%= change.author_name.squish %>)
+<% if address %>
+  <%= address %>
+<% end %>
+<% end %>
+
+<%= t("radiant_drafts.email.assistants.read") %>
+<% if @site.present? %>
+
+<%= @site %>
+<% end %>

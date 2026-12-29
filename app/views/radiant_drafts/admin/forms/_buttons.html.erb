@@ -1,5 +1,5 @@
 <% page = controller.is_a?(RadiantDrafts::ChangesToPages) %>
-<% if controller.is_a?(RadiantDrafts::KeepingChanges) && (model.persisted? || !page) %>
+<% if controller.is_a?(RadiantDrafts::KeepingChanges) && (model.persisted? || !page || @drafts_change) %>
   <% words = "radiant_drafts.form" %>
   <% own = @drafts_change.nil? || @drafts_change.by?(current_user) %>
   <div class="buttons drafts" id="drafts_buttons" style="clear: left; padding-top: 0.5em; padding-bottom: 1em">
@@ -19,6 +19,6 @@
       <%= button_tag t("#{words}.keep"), type: "submit", name: "drafts", value: "keep", class: "button" %>
     <% end %>
     <% if @drafts_change || drafts_only? %><%= t("or") %> <%= link_to t("cancel"), @drafts_change ? admin_change_path(@drafts_change) : { action: "index" } %><% end %>
-    <p style="margin-bottom: 0"><small style="color: #444"><%= t("#{words}.#{!page ? 'covers_design' : RadiantDrafts::Current.asker && !drafts_only? && !@drafts_change ? 'not_on_site' : 'covers'}") %></small></p>
+    <p style="margin-bottom: 0"><small style="color: #444"><%= t("#{words}.#{!page ? 'covers_design' : @drafts_change&.new_one? ? 'covers_new' : RadiantDrafts::Current.asker && !drafts_only? && !@drafts_change ? 'not_on_site' : 'covers'}") %></small></p>
   </div>
 <% end %>
