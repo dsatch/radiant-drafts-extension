@@ -1,11 +1,12 @@
 # Boots Radiant, from the radiant gem, with this extension, the reader and page
-# permissions loaded, on an empty database in a temporary folder.
+# permissions loaded, on an empty database in a temporary folder, or on the empty
+# one that TEST_DATABASE_URL names.
 require "tmpdir"
 require "fileutils"
 ENV["RAILS_ENV"] = "test"
 database_dir = Dir.mktmpdir("radiant_drafts_test")
 at_exit { FileUtils.remove_entry(database_dir) }
-ENV["DATABASE_URL"] = "sqlite3:#{database_dir}/test.sqlite3"
+ENV["DATABASE_URL"] = ENV["TEST_DATABASE_URL"] || "sqlite3:#{database_dir}/test.sqlite3"
 
 radiant = Gem.loaded_specs.fetch("radiant").full_gem_path
 require File.join(radiant, "config/environment")

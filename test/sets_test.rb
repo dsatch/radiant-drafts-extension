@@ -160,8 +160,8 @@ class SetsTest < ActionDispatch::IntegrationTest
     lee = user("lee", approves_changes: true)
     RadiantReader::Reader.for_user(lee).groups << group
     @walk.reload.update!(owning_group: group)
-    layout = Layout.create!(name: "Second", content: "x")
-    assert_equal @walk.id, layout.id # the same number, but not the same thing
+    # The same number as the page, but not the same thing.
+    layout = Layout.find_by(id: @walk.id) || Layout.create!(id: @walk.id, name: "Second", content: "x")
     second = change(layout, by: @dana, content: "y")
     set = gather(@one, @two)
     put "/admin/changes/sets/#{set.id}/send_for_approval"

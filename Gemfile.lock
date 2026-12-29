@@ -43,7 +43,7 @@ GIT
 
 GIT
   remote: https://github.com/dsatch/radiant-reader-extension.git
-  revision: 4e1a6c2d61d3ed623a311ceda737cc9b693875e6
+  revision: 2b41614335781c35616447654eff68b72e03b0fc
   branch: rails8
   specs:
     radiant_reader (4.0.0.alpha)
@@ -385,6 +385,8 @@ GEM
     stringex (2.8.6)
     thor (1.5.0)
     timeout (0.6.1)
+    trilogy (2.13.3)
+      bigdecimal
     tsort (0.2.0)
     turbo-rails (2.0.23)
       actionpack (>= 7.1.0)
@@ -428,6 +430,7 @@ DEPENDENCIES
   radiant_snippets!
   rake
   sqlite3 (>= 2.1)
+  trilogy
 
 CHECKSUMS
   RedCloth (4.4.0) sha256=7d193873546f7a44113749c14976d5b141a2e6aac2466d20aad5746744f4ea17
@@ -563,6 +566,7 @@ CHECKSUMS
   stringex (2.8.6) sha256=c7b382d2b2a47a1e1646f256df201c48d487d6296fbb289d76802f67f5e929c4
   thor (1.5.0) sha256=e3a9e55fe857e44859ce104a84675ab6e8cd59c650a49106a05f55f136425e73
   timeout (0.6.1) sha256=78f57368a7e7bbadec56971f78a3f5ecbcfb59b7fcbb0a3ed6ddc08a5094accb
+  trilogy (2.13.3) sha256=02a2cfc1506b14dd8cf2d9956c157dcc534e157537baf384607a68f60fb10b7d
   tsort (0.2.0) sha256=9650a793f6859a43b6641671278f79cfead60ac714148aabe4e3f0060480089f
   turbo-rails (2.0.23) sha256=ee0d90733aafff056cf51ff11e803d65e43cae258cc55f6492020ec1f9f9315f
   tzinfo (2.0.6) sha256=8daf828cc77bcf7d63b0e3bdb6caa47e2272dcfaf4fbfe46f8c3a9df087a829b

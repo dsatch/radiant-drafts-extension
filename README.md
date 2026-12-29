@@ -12,7 +12,7 @@ Asking can be a choice, or something people have to do.
 
 The [manual](docs/manual.md) is for the people who use it.
 
-**This needs more testing before it's used on a live site.** Its tests pass, and it's been tried in a browser on a made-up site, but only with SQLite. It hasn't been tried with a MySQL database, and its emails haven't been sent through a real mailbox.
+**This needs more testing before it's used on a live site.** Its tests pass on SQLite and MySQL 8.4, and it's been tried in a browser on a made-up site, with SQLite. It hasn't been tried on MariaDB, and its emails haven't been sent through a real mailbox.
 
 ## Using it
 
@@ -186,6 +186,10 @@ Texts too long to compare word by word are shown whole, before and after.
 ## Tests
 
 `bundle exec rake test`
+
+To run them on MySQL, make an empty database each time and name it:
+
+`TEST_DATABASE_URL="trilogy://root@localhost/drafts_test?socket=/tmp/mysql.sock" bundle exec rake test`
 
 ## Credits and licence
 
