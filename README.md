@@ -12,6 +12,8 @@ Asking can be a choice, or something people have to do.
 
 The [manual](docs/manual.md) is for the people who use it.
 
+**This needs more testing before it's used on a live site.** Its tests pass, and it's been tried in a browser on a made-up site, but only with SQLite. It hasn't been tried with a MySQL database, and its emails haven't been sent through a real mailbox.
+
 ## Using it
 
 **Making a change.** Edit something as usual, then use **Save for later** or **Send
