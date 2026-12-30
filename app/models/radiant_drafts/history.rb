@@ -1,5 +1,6 @@
 module RadiantDrafts
-  # Keeps a version of a page each time it's saved, whatever saves it.
+  # Keeps a version of a page, layout, snippet, stylesheet or script each time
+  # it's saved, whatever saves it. Stylesheets and scripts are pages here.
   #
   # A save can be of the page and several of its parts, or of one part by
   # itself, or of hundreds of pages at once. So each record says which page is
@@ -26,17 +27,18 @@ module RadiantDrafts
     # author of a change that's being approved.
     def as(**source, &) = Current.set(source: Source.new(**source), &)
 
-    # Before a page, or something on it, is changed. The first time in each
-    # transaction the page is still as it was, so that's the time to see that
-    # its last version is right, or begin its history.
-    def note(page_id, new: false)
-      return if page_id.nil? || !on? || noted.key?(page_id)
+    # Before a page, or something on it, or a layout or snippet is changed. The
+    # first time in each transaction it's still as it was, so that's the time
+    # to see that its last version is right, or begin its history.
+    def note(kind, id, new: false)
+      thing = [kind, id]
+      return if id.nil? || !on? || noted.key?(thing)
 
-      noted[page_id] = Current.source || whoever
+      noted[thing] = Current.source || whoever
       transaction = ::Page.current_transaction
-      transaction.after_rollback { noted.delete(page_id) }
-      transaction.after_commit { keep(page_id, noted.delete(page_id)) }
-      catch_up(page_id) unless new
+      transaction.after_rollback { noted.delete(thing) }
+      transaction.after_commit { keep(kind, id, noted.delete(thing)) }
+      catch_up(kind, id) unless new
     end
 
     def noted = Current.noted ||= {}
@@ -46,44 +48,40 @@ module RadiantDrafts
       Source.new(how: "saved", user_id: user&.id, user_name: user&.name)
     end
 
-    def catch_up(page_id)
-      page = find(page_id) or return
-      last = SavedVersion.about(page).newest.first
-      now = Snapshot.of(page)
+    def catch_up(kind, id)
+      record = kind.constantize.find_by(id: id) or return
+      last = SavedVersion.about(record).newest.first
+      now = Snapshot.of(record)
       if last.nil?
-        add(page, now, nil, Source.new(how: "began"), created_at: page.updated_at || Time.current)
+        add(record, now, nil, Source.new(how: "began"), created_at: record.updated_at || Time.current)
       else
-        add(page, now, last, Source.new(how: "elsewhere"))
+        add(record, now, last, Source.new(how: "elsewhere"))
       end
     end
 
-    # The page has been saved by now, so a fault here mustn't look as though
-    # it hadn't. The next save catches up.
-    def keep(page_id, source)
+    # It has been saved by now, so a fault here mustn't look as though it
+    # hadn't. The next save catches up.
+    def keep(kind, id, source)
       SavedVersion.transaction do
-        page = ::Page.lock.find_by(id: page_id)
-        next if page.nil? || Snapshot.sheet?(page)
-
-        forget_old(page) if add(page, Snapshot.of(page), SavedVersion.about(page).newest.first, source)
+        record = kind.constantize.lock.find_by(id: id) or next
+        forget_old(record) if add(record, Snapshot.of(record), SavedVersion.about(record).newest.first, source)
       end
     rescue StandardError => error
-      Rails.logger.error("Keeping a version of page #{page_id}: #{error.class}: #{error.message}")
+      Rails.logger.error("Keeping a version of #{kind} #{id}: #{error.class}: #{error.message}")
     end
 
-    def find(page_id) = ::Page.find_by(id: page_id)&.then { _1 unless Snapshot.sheet?(_1) }
-
-    def add(page, now, last, source, **extra)
+    def add(record, now, last, source, **extra)
       altered = SavedVersion.altered(last.contents, now) if last
       return if altered == []
 
-      SavedVersion.create!(kind: "page", subject_id: page.id, altered: altered, contents: now, **source.to_h, **extra)
+      SavedVersion.create!(kind: Change.kind_of(record), subject_id: record.id, altered: altered, contents: now, **source.to_h, **extra)
     end
 
     # A version is out of date from when the next was saved. Counting from
     # when it was saved itself would lose one from last year as soon as the
     # page had been saved a few times today.
-    def forget_old(page)
-      versions = SavedVersion.about(page)
+    def forget_old(record)
+      versions = SavedVersion.about(record)
       times = versions.newest.pluck(:id, :created_at)
       old = times.each_cons(2).drop(least - 1).filter_map { |(_, replaced), (id, _)| id if replaced < months.months.ago }
       versions.where(id: old).delete_all if old.any?
@@ -99,25 +97,26 @@ module RadiantDrafts
       end
     end
 
-    # All of a page's, and its decided changes, which have the same words.
-    # History begins again when the page is next saved.
-    def clear(page)
+    # All of something's, and its decided changes, which have the same words.
+    # History begins again when it's next saved.
+    def clear(record)
       SavedVersion.transaction do
-        SavedVersion.about(page).delete_all
-        Change.decided.about(page).delete_all
+        SavedVersion.about(record).delete_all
+        Change.decided.about(record).delete_all
         ChangeSet.where.missing(:changes_in).delete_all
       end
     end
 
-    # In ::Page.
-    module Page
+    # In ::Page, ::Layout and ::Snippet.
+    module Whole
       extend ActiveSupport::Concern
 
       included do
-        before_save { History.note(id) if persisted? && has_changes_to_save? }
+        kind = name
+        before_save { History.note(kind, id) if persisted? && has_changes_to_save? }
         # Before Rails saves a new page's parts, which would say it was there
         # already.
-        set_callback(:create, :after, -> { History.note(id, new: true) })
+        set_callback(:create, :after, -> { History.note(kind, id, new: true) })
         after_destroy { SavedVersion.about(self).delete_all }
       end
     end
@@ -134,7 +133,7 @@ module RadiantDrafts
       private
 
       # Both, if it's being moved from one to another.
-      def drafts_note_pages = [page_id_in_database, page_id].uniq.each { History.note(_1) }
+      def drafts_note_pages = [page_id_in_database, page_id].uniq.each { History.note("Page", _1) }
       def drafts_going_with_page? = !!destroyed_by_association && destroyed_by_association.active_record <= ::Page
     end
   end

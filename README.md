@@ -9,7 +9,7 @@ for approval**. They keep what you've changed apart, so the site stays as it is
 until somebody approves it.
 
 Asking can be a choice, or something people have to do. Or a site can turn approval
-off, and have only the history of each page.
+off, and have only the history.
 
 The [manual](docs/manual.md) is for the people who use it.
 
@@ -58,12 +58,13 @@ what the change did is put back, and if that part has been edited since, you
 choose. Undoing something that was new deletes it, unless it's been altered or
 used since.
 
-**A page's history.** Every save of a page is kept as a version, whoever or whatever
+**History.** Every save of a page is kept as a version, whoever or whatever
 saves it, with who it was and what changed. The page's form links to the list. Each
 version can be compared with the one before or with the page now, and previewed.
 Any of it can be put back: the page's form opens filled in with what was ticked, and
 nothing changes until it's saved, or sent for approval by somebody who has to ask.
-Administrators can delete a version, or all of a page's history.
+Administrators can delete a version, or all of a page's history. Layouts, snippets,
+stylesheets and scripts have the same.
 
 ## Who can approve
 
@@ -189,12 +190,13 @@ can't run, as it has words in it that nobody has approved yet.
 *Look closely at* reads a change as a browser would, so a script or address written
 in codes is found as well. It looks for what's known, so it can't find everything.
 
-A page's history is kept by callbacks on the page, its parts, fields and files. What
-was written to the database without them is noticed at the next save, and kept as a
+History is kept by callbacks on layouts, snippets and pages, and on a page's parts,
+fields and files. Stylesheets and scripts are pages. What was
+written to the database without them is noticed at the next save, and kept as a
 version of its own. Versions are compressed. Each is kept until it's been out of
-date for three months, and after that only the page's last ten are. Both numbers are
+date for three months, and after that only the last ten are. Both numbers are
 under **Changes → Settings**, and so is turning approval off. The settings are then
-under **Settings → Page history**.
+under **Settings → History**.
 
 Texts too long to compare word by word are shown whole, before and after.
 

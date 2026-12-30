@@ -16,6 +16,9 @@ module RadiantDrafts
       tab.add_item "Settings", "/admin/changes/settings"
     end
 
+    # What each kind of thing with a history is called in its addresses.
+    HISTORIES = { "page" => "page", "layout" => "layout", "snippet" => "snippet", "stylesheet" => "style", "javascript" => "script" }.freeze
+
     # Ahead of Radiant's last route, which takes every address.
     initializer "radiant_drafts.routes" do |app|
       app.routes.prepend do
@@ -29,9 +32,11 @@ module RadiantDrafts
           resources :change_sets, path: "changes/sets", controller: "sets", only: %i[create show update destroy] do
             member(&deciding)
           end
-          resources :page_history, path: "pages/:page_id/history", controller: "history", only: %i[index show destroy] do
-            get :preview, on: :member
-            delete "/", action: :clear, as: :clear, on: :collection
+          HISTORIES.each do |kind, screen|
+            resources :"#{screen}_history", path: "#{screen}s/:record_id/history", controller: "history", only: %i[index show destroy], defaults: { kind: kind } do
+              get :preview, on: :member
+              delete "/", action: :clear, as: :clear, on: :collection
+            end
           end
           resources :changes, only: %i[index show destroy] do
             member(&deciding)
@@ -43,9 +48,9 @@ module RadiantDrafts
 
     VIEWS = "radiant_drafts/admin".freeze
     ADMIN_REGIONS = [
-      [:page, :form_bottom, "#{VIEWS}/history/link", { after: "edit_timestamp" }],
       *%i[page layout snippet styles].flat_map do |screen| # scripts share the stylesheets'
-        [*([[screen, :form_top, "#{VIEWS}/history/going_back", {}]] if screen == :page), [screen, :form_top, "#{VIEWS}/forms/notices", {}], [screen, :form_bottom, "#{VIEWS}/forms/buttons", { after: "edit_buttons" }]]
+        [[screen, :form_bottom, "#{VIEWS}/history/link", { after: "edit_timestamp" }],
+         [screen, :form_top, "#{VIEWS}/history/going_back", {}], [screen, :form_top, "#{VIEWS}/forms/notices", {}], [screen, :form_bottom, "#{VIEWS}/forms/buttons", { after: "edit_buttons" }]]
       end,
       [:user, :form, "#{VIEWS}/users/approves_changes", { after: "edit_roles" }]
     ].freeze
@@ -89,9 +94,9 @@ module RadiantDrafts
       end
     end
 
-    # Each record that makes up a page (History).
+    # Each record that has a history, or makes up a page (History).
     def self.keep_history
-      { History::Page => ["Page"], History::OnPage => %w[PagePart PageField RadiantClipped::PageAttachment] }.each do |history, names|
+      { History::Whole => %w[Page Layout Snippet], History::OnPage => %w[PagePart PageField RadiantClipped::PageAttachment] }.each do |history, names|
         names.filter_map(&:safe_constantize).each { |model| model.include(history) unless model < history }
       end
     end

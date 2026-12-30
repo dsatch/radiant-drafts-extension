@@ -1,5 +1,5 @@
 module RadiantDrafts
-  # Fills in a page's form from an earlier version. It's then an ordinary form:
+  # Fills in a form from an earlier version. It's then an ordinary form:
   # nothing changes until it's saved, or sent for approval by somebody who has
   # to ask, and whatever limits those limits this.
   module GoingBack
@@ -13,7 +13,7 @@ module RadiantDrafts
       live = Snapshot.of(drafts_live)
       @drafts_back = @drafts_version.can_put_back(drafts_live) & Array.wrap(params[:items]).grep(String)
       if @drafts_back.empty?
-        redirect_to admin_page_history_path(model, @drafts_version, compare: "now"), flash: { error: t("radiant_drafts.history.tick_some") }
+        redirect_to helpers.history_address(drafts_live, @drafts_version, compare: "now"), flash: { error: t("radiant_drafts.history.tick_some") }
         return false
       end
 

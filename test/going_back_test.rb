@@ -233,7 +233,7 @@ class GoingBackTest < ActionDispatch::IntegrationTest
     get "/admin/changes/settings"
     assert_response :success
     assert_select "#navigation .current", "Settings"
-    assert_select "#secondary_navigation a.current", "Page history"
+    assert_select "#secondary_navigation a.current", "History"
     get "/admin/users/#{@tom.id}/edit"
     assert_select "#user_approves_changes", 0
     assert_not RadiantAssistant.suggestions_possible?
@@ -241,7 +241,7 @@ class GoingBackTest < ActionDispatch::IntegrationTest
     assert RadiantAssistant.suggestions_possible?
     get "/admin/pages"
     assert_select "#navigation", /Changes/
-    assert_select "#secondary_navigation", text: /Page history/, count: 0
+    assert_select "#secondary_navigation", text: /History/, count: 0
   end
 
   test "a form opened before approvals were turned off doesn't save the page by surprise" do

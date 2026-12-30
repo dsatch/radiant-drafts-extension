@@ -1,5 +1,6 @@
 module RadiantDrafts
-  # A page as one save left it. History makes these.
+  # A page, layout, snippet, stylesheet or script as one save left it. History
+  # makes these.
   #
   # How says how it came about:
   #   saved      somebody saved the page
@@ -47,17 +48,21 @@ module RadiantDrafts
     end
 
     # For Preview, which draws changes as well.
-    def design? = false
+    attr_accessor :subject
+
+    def design? = kind != "page"
     def new_one? = false
     def set = nil
+    def subject_or_new = subject
     def comparison = Merge.new(base: {}, live: contents, wanted: contents)
 
     # What has happened to the page since.
     def since(page) = self.class.between(contents, Snapshot.of(page))
 
-    # The page's words, more or less. The rest of what a version has, such as
-    # its address and status, changes more than what people read.
-    def self.words?(key) = !Snapshot.detail?(key) || %w[title breadcrumb files].include?(key)
+    # The words, more or less. The rest of what a version has, such as an
+    # address, status or name, changes more than what people read.
+    WORDS = %w[title breadcrumb files content filter_id].freeze
+    def self.words?(key) = !Snapshot.detail?(key) || WORDS.include?(key)
 
     # What the page could have back, by its key. Not a layout, type or files
     # that aren't there any more.

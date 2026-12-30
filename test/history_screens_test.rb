@@ -29,7 +29,7 @@ class HistoryScreensTest < ActionDispatch::IntegrationTest
 
     get address
     assert_select "tbody tr", 2
-    assert_select "tbody tr:first-child", /Tom.*body.*On the page now/m
+    assert_select "tbody tr:first-child", /Tom.*body.*How it is now/m
     assert_select "tbody tr:last-child", /Not known.*New page/m
     assert_select "#moved", 0
   end
@@ -134,7 +134,7 @@ class HistoryScreensTest < ActionDispatch::IntegrationTest
     PagePart.where(page_id: @page.id, name: "body").update_all(content: "Straight in")
     get address
     assert_select "#moved"
-    assert_no_match(/On the page now/, response.body)
+    assert_select "tbody", text: /How it is now/, count: 0
   end
 
   test "a long history is in pages" do

@@ -1,6 +1,6 @@
 module RadiantDrafts
   module Admin
-    # Changes → Settings, or Settings → Page history on a site where changes
+    # Changes → Settings, or Settings → History on a site where changes
     # don't wait for approval. For administrators.
     class SettingsController < ::ApplicationController
       require_role :admin, denied_url: { controller: "/radiant_drafts/admin/changes", action: "index" },

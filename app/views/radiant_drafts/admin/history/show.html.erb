@@ -1,48 +1,53 @@
 <% words = "radiant_drafts.history" %>
-<% @page_title = t("#{words}.of", title: @page.title) + " - " + default_page_title %>
+<% @page_title = t("#{words}.of", title: RadiantDrafts::Change.name_for(@record)) + " - " + default_page_title %>
 <% any = @merge&.changed&.any? %>
+<% previews = @version.kind != "javascript" %>
 <%= render "radiant_drafts/admin/changes/style" %>
 
 <div class="changes">
-  <p><%= link_to t("#{words}.back"), admin_page_history_index_path(@page) %></p>
-  <h1><%= @page.title %></h1>
+  <p><%= link_to history_t("back", @record), history_address(@record) %></p>
+  <h1><%= RadiantDrafts::Change.name_for(@record) %></h1>
   <p class="soft"><%= t("#{words}.saved", time: drafts_when(@version.created_at)) %> &middot; <%= history_by(@version) %></p>
   <p id="compare">
-    <%= link_to_unless(!@since, t("#{words}.what_it_did"), admin_page_history_path(@page, @version)) { |name| content_tag(:strong, name) } %> |
-    <%= link_to_unless(@since, t("#{words}.since"), admin_page_history_path(@page, @version, compare: "now")) { |name| content_tag(:strong, name) } %>
+    <%= link_to_unless(!@since, history_t("what_it_did", @record), history_address(@record, @version)) { |name| content_tag(:strong, name) } %> |
+    <%= link_to_unless(@since, history_t("since", @record), history_address(@record, @version, compare: "now")) { |name| content_tag(:strong, name) } %>
   </p>
 
-  <%= render "radiant_drafts/admin/changes/views", side: any, preview: true %>
+  <% if @version.design? %>
+    <%= render "radiant_drafts/admin/changes/affected", design: @record, frame: "preview_#{@version.id}",
+               preview: (->(page) { history_address(@record, @version, what: :preview, on: page.id) } if previews) %>
+  <% end %>
+  <%= render "radiant_drafts/admin/changes/views", side: any, preview: previews %>
   <div class="items">
     <% if any %>
-      <%= render "radiant_drafts/admin/changes/comparison", change: nil, merge: @merge, deciding: false, name: nil, sides: (%w[then now].map { t("#{words}.sides.#{_1}") } if @since) %>
-      <%= render "radiant_drafts/admin/changes/key", rest: t("#{words}.#{@since ? 'rest_since' : 'rest'}") %>
+      <%= render "radiant_drafts/admin/changes/comparison", change: nil, merge: @merge, deciding: false, name: nil, sides: (%w[then now].map { history_t("sides.#{_1}", @record) } if @since) %>
+      <%= render "radiant_drafts/admin/changes/key", rest: history_t("#{@since ? 'rest_since' : 'rest'}", @record) %>
     <% else %>
-      <p id="nothing"><%= t("#{words}.#{@since ? 'same' : @merge ? 'did_nothing' : 'earliest'}") %></p>
+      <p id="nothing"><%= history_t("#{@since ? 'same' : @merge ? 'did_nothing' : 'earliest'}", @record) %></p>
     <% end %>
   </div>
   <% if @can_put_back.any? %>
-    <%= form_with url: edit_admin_page_path(@page), method: :get, id: "put_back", data: { turbo: false } do %>
+    <%= form_with url: history_form(@record), method: :get, id: "put_back", data: { turbo: false } do %>
       <%= hidden_field_tag :version, @version.id, id: nil %>
-      <h2><%= t("#{words}.put_back") %></h2>
+      <h2><%= history_t("put_back", @record) %></h2>
       <p>
         <% @can_put_back.each do |key| %>
-          <label class="tick"><%= check_box_tag "items[]", key, RadiantDrafts::SavedVersion.words?(key), id: nil %> <%= history_label(key) %><%= " #{t("#{words}.takes_off")}" if @merge.was(key).nil? && !RadiantDrafts::Snapshot.detail?(key) %></label>
+          <label class="tick"><%= check_box_tag "items[]", key, RadiantDrafts::SavedVersion.words?(key), id: nil %> <%= history_label(key, @version.kind) %><%= " #{history_t("takes_off", @record)}" if @merge.was(key).nil? && !RadiantDrafts::Snapshot.detail?(key) %></label>
         <% end %>
       </p>
-      <% unless @can_put_back.all? { RadiantDrafts::SavedVersion.words?(_1) } %><p class="soft"><%= t("#{words}.not_ticked") %></p><% end %>
-      <p><%= button_tag t("#{words}.open"), type: "submit", name: nil, class: "button" %> <span class="soft"><%= t("#{words}.open_help") %></span></p>
+      <% unless @can_put_back.all? { RadiantDrafts::SavedVersion.words?(_1) } %><p class="soft"><%= history_t("not_ticked#{'_design' if @version.design?}", @record) %></p><% end %>
+      <p><%= button_tag history_t("open", @record), type: "submit", name: nil, class: "button" %> <span class="soft"><%= history_t("open_help", @record) %></span></p>
     <% end %>
-  <% elsif !@since && @version.since(@page).changed.any? %>
-    <p class="soft" id="to_go_back"><%= t("#{words}.to_go_back") %></p>
+  <% elsif !@since && @version.since(@record).changed.any? %>
+    <p class="soft" id="to_go_back"><%= history_t("to_go_back", @record) %></p>
   <% end %>
-  <div class="preview">
-    <iframe sandbox="allow-same-origin" loading="lazy" src="<%= preview_admin_page_history_path(@page, @version) %>" title="<%= t("radiant_drafts.preview_of", title: @page.title) %>"></iframe>
-    <p class="soft"><%= t("#{words}.preview_help") %> <%= t("radiant_drafts.preview_help") %></p>
-  </div>
-  <% if current_user.admin? && !@version.on_the_page?(@page) %>
+  <% if previews %><div class="preview">
+    <iframe name="preview_<%= @version.id %>" sandbox="allow-same-origin" loading="lazy" src="<%= history_address(@record, @version, what: :preview) %>" title="<%= t("radiant_drafts.preview_of", title: RadiantDrafts::Change.name_for(@record)) %>"></iframe>
+    <p class="soft"><%= @version.design? ? t("radiant_drafts.preview_design") : history_t("preview_help", @record) %> <%= t("radiant_drafts.preview_help") %></p>
+  </div><% end %>
+  <% if current_user.admin? && !@version.on_the_page?(@record) %>
     <hr>
-    <%= button_to t("#{words}.delete"), admin_page_history_path(@page, @version), method: :delete, class: "button", form: { id: "delete_version", onsubmit: "return confirm(#{t("#{words}.confirm_delete").to_json})" } %>
-    <% if RadiantDrafts::Change.decided.about(@page).exists? %><p class="soft"><%= t("#{words}.changes_too") %></p><% end %>
+    <%= button_to history_t("delete", @record), history_address(@record, @version), method: :delete, class: "button", form: { id: "delete_version", onsubmit: "return confirm(#{history_t("confirm_delete", @record).to_json})" } %>
+    <% if RadiantDrafts::Change.decided.about(@record).exists? %><p class="soft"><%= history_t("changes_too", @record) %></p><% end %>
   <% end %>
 </div>

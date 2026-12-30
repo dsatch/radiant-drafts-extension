@@ -16,7 +16,7 @@ Part one: making changes
 6. [Several changes together](#6-several-changes-together)
 7. [Asking for a time](#7-asking-for-a-time)
 8. [Layouts, snippets, stylesheets and scripts](#8-layouts-snippets-stylesheets-and-scripts)
-9. [A page's history](#9-a-pages-history)
+9. [History](#9-history)
 
 Part two: approving changes
 
@@ -115,11 +115,13 @@ If your change should go live at a certain time, open it under **Changes** and f
 
 Designers and administrators can send changes to these in the same way. New ones can wait for approval too, and aren't made until they're approved.
 
-## 9. A page's history
+## 9. History
 
 <!-- also: versions, revisions, who changed this page, earlier version, last saved -->
 
 Each time a page is saved, how it was is kept. This happens however it's saved: on its form, by find and replace, or by approving a change.
+
+Pages, layouts, snippets, stylesheets and scripts all have a history. This describes a page's, and the others work the same way.
 
 At the bottom of a page's form is a line such as **Last saved by Jane Smith, 02:14 PM on December 3, 2026. History (6)**. Press **History** for the list, which says when each save was, who made it, and what changed.
 
@@ -146,7 +148,9 @@ Everybody who can edit a page can see its history. Words that were taken off the
 
 A page's history doesn't include who can see the page, or where it is on the site. A page made before the site kept histories begins one when it's next saved, and how it was before that save is kept as well.
 
-Every version is kept until it's been out of date for three months. After that, only the page's last ten are kept. An administrator can change both.
+**Layouts, snippets, stylesheets and scripts.** Designers and administrators can see their history. Each version lists the pages on the site that use it, and its preview is on one of those. Choose **Preview** beside another page to see it there instead. Scripts have no preview, as they don't run in one. When you go back to a version, the contents are ticked to begin with but the name isn't, as pages find it by its name.
+
+Every version is kept until it's been out of date for three months. After that, only the last ten of each are kept. An administrator can change both.
 
 **If something should never have been on a page,** such as somebody's phone number, take it off the page first. Then an administrator can open each version that has it and press **Delete this version**. Or they can press **Delete all of this page's history** below the list, which also deletes changes to the page that were approved or turned down, as those have the same words. Neither can be brought back.
 
@@ -233,9 +237,9 @@ The preview leaves out pictures from other sites, so it can look different from 
 
 Open **Changes → Settings**.
 
-**Page history** says whether to keep a version of each page every time it's saved, for how many months to keep all of them, and how many to keep for each page after that. It's on to begin with.
+**History** says whether to keep a version of each page, layout, snippet, stylesheet and script every time it's saved, for how many months to keep all of them, and how many to keep of each one after that. It's on to begin with.
 
-**Let changes wait for approval** is on to begin with. Turn it off for a site that only needs page history. There's then no **Changes** tab, pages have only Radiant's own buttons, and these settings are under **Settings → Page history**. You can't turn it off while changes are waiting to be decided or to go live. Changes that people saved for later are kept, and are there again if you turn it back on.
+**Let changes wait for approval** is on to begin with. Turn it off for a site that only needs history. There's then no **Changes** tab, forms have only Radiant's own buttons, and these settings are under **Settings → History**. You can't turn it off while changes are waiting to be decided or to go live. Changes that people saved for later are kept, and are there again if you turn it back on.
 
 **Who has to ask** is one of:
 
@@ -278,6 +282,6 @@ What assistants suggest is gathered into one email a day. **Suggestions each ass
 
 **Is a file private while a change waits?** No. A file is added to Assets straight away, and anybody with its address can open it, unless you limit it with the Downloads extension.
 
-**What happens to changes when a page is deleted?** They're deleted with it, and so is the page's history.
+**What happens to changes when a page is deleted?** They're deleted with it, and so is the page's history. It's the same for layouts, snippets, stylesheets and scripts.
 
 **What if a person leaves?** Take away their login under **Settings → Users**. Their changes stay under **Changes**. Any that they approved for later wait for somebody else to approve them. If they were somebody you no longer trust, look through the changes still waiting too.
