@@ -29,6 +29,9 @@ module RadiantDrafts
           resources :change_sets, path: "changes/sets", controller: "sets", only: %i[create show update destroy] do
             member(&deciding)
           end
+          resources :page_history, path: "pages/:page_id/history", controller: "history", only: %i[index show] do
+            get :preview, on: :member
+          end
           resources :changes, only: %i[index show destroy] do
             member(&deciding)
             get :preview, on: :member
@@ -39,6 +42,7 @@ module RadiantDrafts
 
     VIEWS = "radiant_drafts/admin".freeze
     ADMIN_REGIONS = [
+      [:page, :form_bottom, "#{VIEWS}/history/link", { after: "edit_timestamp" }],
       *%i[page layout snippet styles].flat_map do |screen| # scripts share the stylesheets'
         [[screen, :form_top, "#{VIEWS}/forms/notices", {}], [screen, :form_bottom, "#{VIEWS}/forms/buttons", { after: "edit_buttons" }]]
       end,
@@ -57,6 +61,7 @@ module RadiantDrafts
       ::ApplicationHelper.prepend(TabCount) unless ::ApplicationHelper < TabCount
       Suggestions.register if defined?(::RadiantAssistant)
       Engine.guard
+      Engine.keep_history
       Engine.define_settings
       Engine.add_admin_regions
     end
@@ -77,6 +82,13 @@ module RadiantDrafts
         Guard::Design => %w[Layout Snippet], Guard::Asset => ["RadiantClipped::Asset"],
         Guard::Access => ["RadiantReader::Permission"] }.each do |guard, names|
         names.filter_map(&:safe_constantize).each { |model| model.include(guard) unless model < guard }
+      end
+    end
+
+    # Each record that makes up a page (History).
+    def self.keep_history
+      { History::Page => ["Page"], History::OnPage => %w[PagePart PageField RadiantClipped::PageAttachment] }.each do |history, names|
+        names.filter_map(&:safe_constantize).each { |model| model.include(history) unless model < history }
       end
     end
 

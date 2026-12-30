@@ -20,16 +20,7 @@ module RadiantDrafts
 
       def show = @merge = @change.comparison
 
-      def preview
-        Preview.new(@change, request, response).draw(params[:on])
-        self.response_body = response.body
-        close_off
-      rescue StandardError => error
-        logger.error("Previewing change #{@change.id}: #{error.class}: #{error.message}") unless error.is_a?(Preview::NothingToShow)
-        self.response_body = nil
-        render plain: t("radiant_drafts.#{error.is_a?(Preview::NothingToShow) ? 'nothing_to_preview' : 'no_preview'}"), status: :ok
-        close_off
-      end
+      def preview = draw_closed_off(@change, on: params[:on], by_assistant: @change.changes_with.any?(&:by_assistant?))
 
       def destroy
         return head(:forbidden) unless @change.by?(current_user) && @change.open?
@@ -69,20 +60,6 @@ module RadiantDrafts
       def decision = Decision.new([@change])
       def address = admin_change_path(@change)
       def choices = { @change.id.to_s => sent_choices }
-
-      # The page has somebody else's words in it, shown to somebody who's
-      # logged in and hasn't approved them. Nothing in it can run, send a form,
-      # or open anything outside its frame.
-      def close_off
-        response.headers.delete("Location")
-        response.headers["Content-Security-Policy"] = "sandbox allow-same-origin; script-src 'none'; form-action 'none'; object-src 'none'; frame-ancestors 'self'"
-        # A picture's address could carry what an assistant has read to another
-        # site, as soon as somebody looks at the preview.
-        response.headers["Content-Security-Policy"] += "; default-src 'self' data: 'unsafe-inline'" if @change.changes_with.any?(&:by_assistant?)
-        response.headers["X-Content-Type-Options"] = "nosniff"
-        response.headers["Cache-Control"] = "no-store"
-        response.status = 200 if response.status.between?(300, 399)
-      end
     end
   end
 end

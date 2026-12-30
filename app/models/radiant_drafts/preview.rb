@@ -2,6 +2,8 @@ module RadiantDrafts
   # Draws a page as a change would have it, as Radiant's own preview does, and
   # saves nothing. A change to a layout, snippet or stylesheet is shown on one
   # of the pages that use it, and one in a set with the rest of the set.
+  #
+  # A version of a page from its history is drawn the same way.
   class Preview
     class NothingToShow < StandardError; end
 
@@ -63,7 +65,8 @@ module RadiantDrafts
     # the page is drawn.
     def attach(page, ids)
       page.page_attachments.klass.where(page_id: page.id).delete_all
-      rows = Array(ids).each_with_index.map { |id, i| { page_id: page.id, asset_id: id, position: i + 1 } }
+      ids = Array(ids) & page.page_attachments.klass.reflect_on_association(:asset).klass.where(id: ids).ids # some may be gone since
+      rows = ids.each_with_index.map { |id, i| { page_id: page.id, asset_id: id, position: i + 1 } }
       page.page_attachments.klass.insert_all(rows) if rows.any?
       page.page_attachments.reset
     end

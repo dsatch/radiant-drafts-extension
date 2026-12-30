@@ -1,0 +1,28 @@
+<% words = "radiant_drafts.history" %>
+<% @page_title = t("#{words}.of", title: @page.title) + " - " + default_page_title %>
+<% any = @merge&.changed&.any? %>
+<%= render "radiant_drafts/admin/changes/style" %>
+
+<div class="changes">
+  <p><%= link_to t("#{words}.back"), admin_page_history_index_path(@page) %></p>
+  <h1><%= @page.title %></h1>
+  <p class="soft"><%= t("#{words}.saved", time: drafts_when(@version.created_at)) %> &middot; <%= history_by(@version) %></p>
+  <p id="compare">
+    <%= link_to_unless(!@since, t("#{words}.what_it_did"), admin_page_history_path(@page, @version)) { |name| content_tag(:strong, name) } %> |
+    <%= link_to_unless(@since, t("#{words}.since"), admin_page_history_path(@page, @version, compare: "now")) { |name| content_tag(:strong, name) } %>
+  </p>
+
+  <%= render "radiant_drafts/admin/changes/views", side: any, preview: true %>
+  <div class="items">
+    <% if any %>
+      <%= render "radiant_drafts/admin/changes/comparison", change: nil, merge: @merge, deciding: false, name: nil, sides: (%w[then now].map { t("#{words}.sides.#{_1}") } if @since) %>
+      <%= render "radiant_drafts/admin/changes/key", rest: t("#{words}.#{@since ? 'rest_since' : 'rest'}") %>
+    <% else %>
+      <p id="nothing"><%= t("#{words}.#{@since ? 'same' : @merge ? 'did_nothing' : 'earliest'}") %></p>
+    <% end %>
+  </div>
+  <div class="preview">
+    <iframe sandbox="allow-same-origin" loading="lazy" src="<%= preview_admin_page_history_path(@page, @version) %>" title="<%= t("radiant_drafts.preview_of", title: @page.title) %>"></iframe>
+    <p class="soft"><%= t("#{words}.preview_help") %> <%= t("radiant_drafts.preview_help") %></p>
+  </div>
+</div>

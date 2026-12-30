@@ -1,0 +1,38 @@
+<% words = "radiant_drafts.history" %>
+<% @page_title = t("#{words}.of", title: @page.title) + " - " + default_page_title %>
+<%= render "radiant_drafts/admin/changes/style" %>
+
+<div class="changes">
+  <p><%= link_to t("#{words}.edit"), edit_admin_page_path(@page) %></p>
+  <h1><%= t("#{words}.of", title: @page.title) %></h1>
+  <p class="soft"><%= t("#{words}.#{@newest ? 'about' : 'none'}") %></p>
+  <% if @newest %>
+    <% unless @right %><p class="look" id="moved"><%= t("#{words}.moved") %></p><% end %>
+    <div class="scroll">
+      <table class="index">
+        <thead>
+          <tr>
+            <% %w[saved by altered].each do |column| %><th><%= t("#{words}.columns.#{column}") %></th><% end %>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @versions.each do |version| %>
+            <tr id="version_<%= version.id %>">
+              <td><%= drafts_when(version.created_at) %></td>
+              <td><%= history_by(version) %></td>
+              <td><%= history_altered(version) %></td>
+              <td>
+                <%= link_to t("#{words}.look"), admin_page_history_path(@page, version), "aria-label": "#{t("#{words}.look")}: #{drafts_when(version.created_at)}" %>
+                <% if @changes.include?(version.change_id) %>&middot; <%= link_to t("#{words}.change"), admin_change_path(version.change_id) %><% end %>
+                <% if @right && version.id == @newest.id %>&middot; <strong><%= t("#{words}.now") %></strong><% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <%= will_paginate @versions, previous_label: t("radiant_drafts.newer"), next_label: t("radiant_drafts.older") %>
+  <% end %>
+  <p class="soft"><%= t("#{words}.not_included") %></p>
+</div>

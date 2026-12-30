@@ -1,0 +1,11 @@
+<% if @page&.persisted? && !RadiantDrafts::Snapshot.sheet?(@page) %>
+  <% versions = RadiantDrafts::SavedVersion.about(@page) %>
+  <% last = versions.listed.first %>
+  <% if last&.user_name %><%# in place of Radiant's own line, which can't say who %>
+    <style>#edit_page p.updated_line:not(#page_history) { display: none; }</style>
+  <% end %>
+  <p class="updated_line" id="page_history">
+    <% if last&.user_name %><%= t("radiant_drafts.history.last", name: last.user_name, time: drafts_when(last.created_at)) %><% end %>
+    <%= link_to t("radiant_drafts.history.link", count: versions.count), admin_page_history_index_path(@page), style: "color: inherit; text-decoration: underline" %>
+  </p>
+<% end %>

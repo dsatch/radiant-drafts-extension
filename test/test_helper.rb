@@ -36,7 +36,10 @@ require "minitest/mock"
 # read each other's settings.
 Rails.cache = ActiveSupport::Cache::MemoryStore.new
 Radiant::Config.define_singleton_method(:cache_path) { database_dir }
-ActiveSupport::TestCase.setup { Radiant::Config.initialize_cache }
+ActiveSupport::TestCase.setup do
+  Radiant::Config.initialize_cache
+  UserActionObserver.current_user = nil # whoever the last test signed in
+end
 
 module DraftsTests
   PASSWORD = "Rimu-2026".freeze # made up, for these tests

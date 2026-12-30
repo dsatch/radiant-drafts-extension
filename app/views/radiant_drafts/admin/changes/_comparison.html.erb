@@ -1,5 +1,6 @@
-<%# What one change does. Locals: change, merge, deciding, name (for choices), form. %>
+<%# What one change does, or one save in a page's history. Locals: change, merge, deciding, name (for choices), sides (their headings). %>
 <% words = "radiant_drafts" %>
+<% sides = local_assigns[:sides] || [t("#{words}.sides.now"), t("#{words}.sides.then")] %>
 <% merge.changed.each do |key| %>
   <% clash = merge.clashes.include?(key) && (change.open? || undoing?) %>
   <% was, now, wanted = [merge.was(key), merge.now(key), merge.wanted(key)].map { |item| item.nil? ? "" : drafts_text(key, item) } %>
@@ -23,8 +24,8 @@
     <% else %>
       <div class="text marked"><%= drafts_marked(now, wanted) %></div>
       <div class="two side">
-        <div><%= t("#{words}.sides.now") %><div class="text"><%= now %></div></div>
-        <div><%= t("#{words}.sides.then") %><div class="text"><%= wanted %></div></div>
+        <div><%= sides.first %><div class="text"><%= now %></div></div>
+        <div><%= sides.last %><div class="text"><%= wanted %></div></div>
       </div>
     <% end %>
   </div>

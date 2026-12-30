@@ -65,7 +65,7 @@ module RadiantDrafts
       deciding(user, "approved", :undo_merge, seen, choices) do |merges|
         merges.to_a.reverse_each do |change, merge|
           change.refuse(:nothing_to_undo) if merge.taken.empty? && merges.one?
-          change.made_new? ? take_away(change, merge) : change.save_to_site(merge)
+          change.made_new? ? take_away(change, merge) : change.save_to_site(merge, undone_by: user)
           change.update!(state: "undone", undone_by_name: user.name, undone_at: Time.current)
         end
         forget_oldest

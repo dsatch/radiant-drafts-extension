@@ -16,23 +16,24 @@ Part one: making changes
 6. [Several changes together](#6-several-changes-together)
 7. [Asking for a time](#7-asking-for-a-time)
 8. [Layouts, snippets, stylesheets and scripts](#8-layouts-snippets-stylesheets-and-scripts)
+9. [A page's history](#9-a-pages-history)
 
 Part two: approving changes
 
-9. [Who can approve](#9-who-can-approve)
-10. [Looking at a change](#10-looking-at-a-change)
-11. [Approving, editing or turning down](#11-approving-editing-or-turning-down)
-12. [When the page has changed as well](#12-when-the-page-has-changed-as-well)
-13. [Going live later](#13-going-live-later)
-14. [Undoing a change](#14-undoing-a-change)
-15. [Changes an AI assistant suggests](#15-changes-an-ai-assistant-suggests)
+10. [Who can approve](#10-who-can-approve)
+11. [Looking at a change](#11-looking-at-a-change)
+12. [Approving, editing or turning down](#12-approving-editing-or-turning-down)
+13. [When the page has changed as well](#13-when-the-page-has-changed-as-well)
+14. [Going live later](#14-going-live-later)
+15. [Undoing a change](#15-undoing-a-change)
+16. [Changes an AI assistant suggests](#16-changes-an-ai-assistant-suggests)
 
 Part three: running it
 
-16. [Setting it up](#16-setting-it-up)
-17. [Emails](#17-emails)
-18. [Letting assistants suggest changes](#18-letting-assistants-suggest-changes)
-19. [Common questions](#19-common-questions)
+17. [Setting it up](#17-setting-it-up)
+18. [Emails](#18-emails)
+19. [Letting assistants suggest changes](#19-letting-assistants-suggest-changes)
+20. [Common questions](#20-common-questions)
 
 # Part one: making changes
 
@@ -114,9 +115,31 @@ If your change should go live at a certain time, open it under **Changes** and f
 
 Designers and administrators can send changes to these in the same way. New ones can wait for approval too, and aren't made until they're approved.
 
+## 9. A page's history
+
+<!-- also: versions, revisions, who changed this page, earlier version, last saved -->
+
+Each time a page is saved, how it was is kept. This happens however it's saved: on its form, by find and replace, or by approving a change.
+
+At the bottom of a page's form is a line such as **Last saved by Jane Smith, 02:14 PM on December 3, 2026. History (6)**. Press **History** for the list, which says when each save was, who made it, and what changed.
+
+Press **Look** to see one:
+
+- **What this save changed** compares it with the version before.
+- **Compare with the page now** shows everything that's changed since.
+- **Preview** shows the page as it was. The site's menus, layout and stylesheets are as they are now.
+
+Looking at a version changes nothing.
+
+Everybody who can edit a page can see its history. Words that were taken off the page are still there to read.
+
+A page's history doesn't include who can see the page, or where it is on the site. A page made before the site kept histories begins one when it's next saved, and how it was before that save is kept as well.
+
+Every version is kept until it's been out of date for three months. After that, only the page's last ten are kept.
+
 # Part two: approving changes
 
-## 9. Who can approve
+## 10. Who can approve
 
 Administrators can approve every change. An administrator can also tick **Can approve changes** for other people. They can then approve:
 
@@ -125,7 +148,7 @@ Administrators can approve every change. An administrator can also tick **Can ap
 
 If you can approve, you don't have to ask, and you can approve your own changes. If you can only edit your group's pages, you can't approve a change that adds or alters Radius tags. Only an administrator can approve a change to who a group's admins are.
 
-## 10. Looking at a change
+## 11. Looking at a change
 
 <!-- also: compare, diff, preview -->
 
@@ -141,7 +164,7 @@ It can miss things, so read the differences too. A script runs for everybody who
 
 For a layout, snippet, stylesheet or script, the pages that use it are listed, and you can preview any of them. Scripts, and things that are new, have no preview.
 
-## 11. Approving, editing or turning down
+## 12. Approving, editing or turning down
 
 - **Approve** puts the change on the site.
 - **Edit first** lets you put something right. The change then says that you edited it, and still waits for approval.
@@ -149,13 +172,13 @@ For a layout, snippet, stylesheet or script, the pages that use it are listed, a
 
 If the page or the change has been altered since you opened the screen, you're asked to look again. You never approve something other than what you were shown.
 
-## 12. When the page has changed as well
+## 13. When the page has changed as well
 
 <!-- also: conflict, clash, merge -->
 
 Somebody may have edited the page since the change was started. If they altered a different part, both edits are kept. If they altered the same part, you see both and choose which should be on the site. To have some of each, use **Edit first**.
 
-## 13. Going live later
+## 14. Going live later
 
 <!-- also: schedule, publish at a date, embargo -->
 
@@ -171,7 +194,7 @@ A change also goes back to waiting, and says why, if:
 
 People who can approve are emailed when that happens.
 
-## 14. Undoing a change
+## 15. Undoing a change
 
 <!-- also: revert, roll back, restore, previous version -->
 
@@ -181,7 +204,7 @@ Undoing something that was new deletes it, unless it's been altered or used sinc
 
 Only the latest changes to each page are kept, usually ten. Older ones can't be undone.
 
-## 15. Changes an AI assistant suggests
+## 16. Changes an AI assistant suggests
 
 <!-- also: ChatGPT, Claude, bot -->
 
@@ -193,7 +216,7 @@ The preview leaves out pictures from other sites, so it can look different from 
 
 # Part three: running it
 
-## 16. Setting it up
+## 17. Setting it up
 
 Open **Changes → Settings**.
 
@@ -211,13 +234,13 @@ To let somebody approve, open them under **Settings → Users** and tick **Can a
 
 Times are in the site's time zone, which is Radiant's `local.timezone` setting.
 
-## 17. Emails
+## 18. Emails
 
 People who can approve are emailed when a change is sent. Its author is emailed when somebody else decides it. The emails link to the change, and don't have its words in them. You can turn them off under **Changes → Settings**.
 
 They come from the site's `email.address` setting, or else from the first administrator's address. The settings page shows which.
 
-## 18. Letting assistants suggest changes
+## 19. Letting assistants suggest changes
 
 This needs the assistant extension as well.
 
@@ -228,7 +251,7 @@ An assistant can suggest changes to pages, and new pages, within what its owner 
 
 What assistants suggest is gathered into one email a day. **Suggestions each assistant can have waiting at once** is under **Changes → Settings**.
 
-## 19. Common questions
+## 20. Common questions
 
 **Why can't I see somebody's change?** It may not have been sent yet. Only its author sees it until then. You also see only changes that you could approve.
 
@@ -238,6 +261,6 @@ What assistants suggest is gathered into one email a day. **Suggestions each ass
 
 **Is a file private while a change waits?** No. A file is added to Assets straight away, and anybody with its address can open it, unless you limit it with the Downloads extension.
 
-**What happens to changes when a page is deleted?** They're deleted with it.
+**What happens to changes when a page is deleted?** They're deleted with it, and so is the page's history.
 
 **What if a person leaves?** Take away their login under **Settings → Users**. Their changes stay under **Changes**. Any that they approved for later wait for somebody else to approve them. If they were somebody you no longer trust, look through the changes still waiting too.

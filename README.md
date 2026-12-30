@@ -57,6 +57,11 @@ what the change did is put back, and if that part has been edited since, you
 choose. Undoing something that was new deletes it, unless it's been altered or
 used since.
 
+**A page's history.** Every save of a page is kept as a version, whoever or whatever
+saves it, with who it was and what changed. The page's form links to the list. Each
+version can be compared with the one before or with the page now, and previewed.
+There's no way to go back to a version yet, other than copying from it.
+
 ## Who can approve
 
 Administrators, and anybody an administrator ticks **Can approve changes** for on
@@ -180,6 +185,11 @@ can't run, as it has words in it that nobody has approved yet.
 
 *Look closely at* reads a change as a browser would, so a script or address written
 in codes is found as well. It looks for what's known, so it can't find everything.
+
+A page's history is kept by callbacks on the page, its parts, fields and files. What
+was written to the database without them is noticed at the next save, and kept as a
+version of its own. Versions are compressed. Each is kept until it's been out of
+date for three months, and after that only the page's last ten are.
 
 Texts too long to compare word by word are shown whole, before and after.
 

@@ -166,12 +166,12 @@ module RadiantDrafts
     #
     # updated_at is set so that somebody with the page's form open is told
     # that the page has changed, even if only a part has.
-    def save_to_site(merge)
+    def save_to_site(merge, undone_by: nil)
       record = subject_or_new
       refuse(:nothing_above) if !design? && new_one? && !::Page.exists?(id: merge.result["parent_id"])
       Snapshot.apply(record, merge.live, merge.result)
       record.updated_at = Time.current
-      record.save!
+      History.as(**source(undone_by)) { record.save! }
       record.reload
       self.subject = record
     end
@@ -179,6 +179,13 @@ module RadiantDrafts
     def refuse(reason) = raise(Refused, I18n.t("radiant_drafts.refused.#{reason}"))
 
     private
+
+    # For the page's history.
+    def source(undone_by)
+      return { how: "undone", user_id: undone_by.id, user_name: undone_by.name, change_id: id } if undone_by
+
+      { how: "approved", user_id: author_id, user_name: author_name, approved_by_name: decided_by_name, change_id: id }
+    end
 
     def forget_subject = (remove_instance_variable(:@subject) if defined?(@subject))
   end
