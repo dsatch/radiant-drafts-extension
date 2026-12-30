@@ -154,6 +154,16 @@ Every version is kept until it's been out of date for three months. After that, 
 
 **If something should never have been on a page,** such as somebody's phone number, take it off the page first. Then an administrator can open each version that has it and press **Delete this version**. Or they can press **Delete all of this page's history** below the list, which also deletes changes to the page that were approved or turned down, as those have the same words. Neither can be brought back.
 
+**Bringing back a deleted page.** <!-- also: restore, undelete, removed by mistake --> A page that's deleted is kept for three months, with the pages that were below it. An administrator can open **Changes → Deleted pages** and press **Bring back**. The pages come back where they were, with their words, fields, files and history.
+
+- Pages that were on the site come back as drafts. Check each one, and who can see it, before you publish it.
+- They're limited to the same reader groups as before. If a group has gone since, it says so. If all of a page's groups have gone, nothing limits it.
+- If the page above was deleted too, bring that back first. If that has gone for good, the page goes below the home page.
+- If another page has taken its address, it has a new one, such as `news-2`.
+- Changes to the page that were waiting or decided aren't brought back, nor are related pages.
+
+**Delete for good** takes a page out of the list, with the pages below it and all their history. That can't be undone. Deleted layouts, snippets, stylesheets and scripts can't be brought back.
+
 # Part two: approving changes
 
 ## 10. Who can approve
@@ -237,9 +247,9 @@ The preview leaves out pictures from other sites, so it can look different from 
 
 Open **Changes → Settings**.
 
-**History** says whether to keep a version of each page, layout, snippet, stylesheet and script every time it's saved, for how many months to keep all of them, and how many to keep of each one after that. It's on to begin with.
+**History** says whether to keep a version of each page, layout, snippet, stylesheet and script every time it's saved, for how many months to keep all of them, and how many to keep of each one after that. Deleted pages can be brought back for as many months. With 0 months they can't be. It's on to begin with.
 
-**Let changes wait for approval** is on to begin with. Turn it off for a site that only needs history. There's then no **Changes** tab, forms have only Radiant's own buttons, and these settings are under **Settings → History**. You can't turn it off while changes are waiting to be decided or to go live. Changes that people saved for later are kept, and are there again if you turn it back on.
+**Let changes wait for approval** is on to begin with. Turn it off for a site that only needs history. There's then no **Changes** tab, forms have only Radiant's own buttons, and these settings are under **Settings → History**. **Deleted pages** is then under **Content**. You can't turn it off while changes are waiting to be decided or to go live. Changes that people saved for later are kept, and are there again if you turn it back on.
 
 **Who has to ask** is one of:
 
@@ -282,6 +292,6 @@ What assistants suggest is gathered into one email a day. **Suggestions each ass
 
 **Is a file private while a change waits?** No. A file is added to Assets straight away, and anybody with its address can open it, unless you limit it with the Downloads extension.
 
-**What happens to changes when a page is deleted?** They're deleted with it, and so is the page's history. It's the same for layouts, snippets, stylesheets and scripts.
+**What happens to changes when a page is deleted?** They're deleted with it. The page itself can be brought back for three months, with its history but without those changes. Layouts, snippets, stylesheets and scripts are deleted for good, with their changes and history.
 
 **What if a person leaves?** Take away their login under **Settings → Users**. Their changes stay under **Changes**. Any that they approved for later wait for somebody else to approve them. If they were somebody you no longer trust, look through the changes still waiting too.

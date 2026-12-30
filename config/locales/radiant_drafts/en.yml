@@ -290,6 +290,7 @@ en:
       hows:
         approved: "%{name}, approved by %{approver}"
         undone: "%{name}, by undoing a change"
+        restored: "%{name}, by bringing it back"
         began: "How it was when its history began"
         elsewhere: "Found changed, without being saved in the usual way"
       back: "Back to the %{it}'s history"
@@ -306,6 +307,42 @@ en:
       sides:
         then: "Then"
         now: "Now"
+    deleted:
+      title: "Deleted pages"
+      about: "A page that's deleted is kept here for %{months}, with the pages that were below it. It comes back as a draft."
+      not_kept: "Deleted pages aren't kept, as the settings say to keep every version for 0 months."
+      months:
+        one: "1 month"
+        other: "%{count} months"
+      none: "There are none."
+      columns:
+        page: "Page"
+        deleted: "Deleted"
+        by: "By"
+      below:
+        one: "With 1 page below it"
+        other: "With %{count} pages below it"
+      bring_back: "Bring back"
+      for_good: "Delete for good"
+      confirm:
+        zero: "Delete “%{title}” and its history for good? It can't be brought back."
+        one: "Delete “%{title}”, the page below it and their history for good? They can't be brought back."
+        other: "Delete “%{title}”, the %{count} pages below it and their history for good? They can't be brought back."
+      gone: "It's deleted for good."
+      can_come_back: "An administrator can bring back what you delete here, for %{months}."
+      back:
+        one: "The page is back, as a draft. Check it, and who can see it, before you publish it."
+        other: "The page and those below it are back, %{count} in all. None is on the site yet. Check each one, and who can see it, before you publish it."
+      moved: "The page it was below has gone, so it's now below “%{parent}”."
+      renamed: "Another page has its address, so it has a new one."
+      lost_groups:
+        one: "The group %{groups} has gone, so it can't be limited to that."
+        other: "The groups %{groups} have gone, so it can't be limited to those."
+      refused:
+        went_with: "It was deleted with “%{title}”. Bring that back."
+        parent_deleted: "The page it was below, “%{title}”, is deleted too. Bring that back first."
+        no_home: "The site has no home page to put it below."
+        invalid: "It can't be brought back: %{why}"
     settings:
       title: "Settings for changes"
       save: "Save settings"
@@ -316,7 +353,7 @@ en:
       keep_history: "Keep a version of each page, layout, snippet, stylesheet and script every time it's saved"
       months: "Months to keep every version, from when it's replaced"
       least: "Versions to keep of each one after that"
-      history_about: "Older versions are deleted when it's next saved. If you turn this off, the versions there are stay, and show again when it's turned back on."
+      history_about: "Older versions are deleted when it's next saved. Deleted pages are kept for as many months, and can be brought back until then. If you turn this off, the versions there are stay, and show again when it's turned back on."
       approval: "Approval"
       approvals: "Let changes wait for approval"
       approvals_about: "Without this there's no Changes tab, and forms have only Radiant's own buttons. History works without it."

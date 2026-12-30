@@ -191,10 +191,12 @@ class HistoryTest < ActiveSupport::TestCase
     assert versions.first.began?
   end
 
-  test "deleting a page takes its history, and that of the pages below it" do
+  test "a page deleted for good takes its history, and that of the pages below it" do
     below = page("Below", parent: @page, body: "x")
     write("Again")
     Page.find(@page.id).destroy!
+    assert_equal 2, versions.count
+    RadiantDrafts::DeletedPage.find_by(page_id: @page.id).delete_for_good
     assert_empty versions
     assert_empty versions(below)
     assert_equal 1, versions(@home).count

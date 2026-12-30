@@ -13,6 +13,7 @@ module RadiantDrafts
 
     nav "Changes", after: "Content" do |tab|
       tab.add_item "Changes", "/admin/changes"
+      tab.add_item "Deleted pages", "/admin/changes/deleted"
       tab.add_item "Settings", "/admin/changes/settings"
     end
 
@@ -24,6 +25,9 @@ module RadiantDrafts
       app.routes.prepend do
         scope "admin", module: "radiant_drafts/admin", as: "admin" do
           resource :change_settings, path: "changes/settings", controller: "settings", only: %i[show update]
+          resources :deleted_pages, path: "changes/deleted", only: %i[index destroy] do
+            put :bring_back, on: :member
+          end
           deciding = lambda do
             get :undo
             put :undo, action: :put_back

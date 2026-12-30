@@ -1,0 +1,57 @@
+<% words = "radiant_drafts.deleted" %>
+<% @page_title = t("#{words}.title") + " - " + default_page_title %>
+<%= render "radiant_drafts/admin/changes/style" %>
+<style>.changes table.index td:not(.name) { white-space: nowrap; }</style>
+
+<div class="changes">
+  <h1><%= t("#{words}.title") %></h1>
+  <% if RadiantDrafts::History.months.zero? %>
+    <p class="soft"><%= t("#{words}.not_kept") %></p>
+  <% else %>
+    <p class="soft"><%= t("#{words}.about", months: t("#{words}.months", count: RadiantDrafts::History.months)) %></p>
+  <% end %>
+  <% if @deleted.empty? %>
+    <p><%= t("#{words}.none") %></p>
+  <% else %>
+    <div class="scroll">
+      <table class="index">
+        <thead>
+          <tr>
+            <% %w[page deleted by].each do |column| %><th<%= ' class="name"'.html_safe if column == "page" %>><%= t("#{words}.columns.#{column}") %></th><% end %>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @deleted.each do |deleted| %>
+            <% below = @below.fetch(deleted.id, []) %>
+            <tr id="deleted_<%= deleted.id %>">
+              <td class="name">
+                <%= deleted.title %><br>
+                <span class="soft"><%= deleted.path %></span>
+                <% if below.any? %>
+                  <details>
+                    <summary><%= t("#{words}.below", count: below.size) %></summary>
+                    <ul>
+                      <% below.first(50).each do |title| %><li><%= title %></li><% end %>
+                      <% if below.size > 50 %><li><%= t("radiant_drafts.affects.more", count: below.size - 50) %></li><% end %>
+                    </ul>
+                  </details>
+                <% end %>
+              </td>
+              <td><%= drafts_when(deleted.created_at) %></td>
+              <td><%= deleted.user_name || t("radiant_drafts.history.nobody") %></td>
+              <td>
+                <div class="decide" style="margin: 0; flex-wrap: nowrap">
+                  <%= button_to t("#{words}.bring_back"), bring_back_admin_deleted_page_path(deleted), method: :put, class: "button", "aria-label": "#{t("#{words}.bring_back")}: #{deleted.title}" %>
+                  <%= button_to t("#{words}.for_good"), admin_deleted_page_path(deleted), method: :delete, class: "button", "aria-label": "#{t("#{words}.for_good")}: #{deleted.title}",
+                                form: { onsubmit: "return confirm(#{t("#{words}.confirm", title: deleted.title, count: below.size).to_json})" } %>
+                </div>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <%= will_paginate @deleted, previous_label: t("radiant_drafts.newer"), next_label: t("radiant_drafts.older") %>
+  <% end %>
+</div>

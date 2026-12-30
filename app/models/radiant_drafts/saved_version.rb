@@ -6,13 +6,14 @@ module RadiantDrafts
   #   saved      somebody saved the page
   #   approved   a change to it was approved
   #   undone     an approved change was undone
+  #   restored   the page had been deleted, and was brought back
   #   began      the page as it was when its history began
   #   elsewhere  the page was found to be different from its last version, so
   #              something had changed it without Rails' callbacks
   class SavedVersion < ActiveRecord::Base
     self.table_name = "radiant_drafts_versions"
 
-    HOWS = %w[saved approved undone began elsewhere].freeze
+    HOWS = %w[saved approved undone restored began elsewhere].freeze
 
     # A Snapshot takes a fraction of the room like this.
     module Packed

@@ -1,6 +1,7 @@
 module RadiantDrafts
   # How many changes are waiting, on the Changes tab. A site that only keeps
-  # histories has no such tab, and its settings are under Settings instead.
+  # histories has no such tab. Its settings are under Settings instead, and
+  # deleted pages under Content.
   # Prepended to Radiant's ApplicationHelper.
   module TabCount
     Counted = Class.new(SimpleDelegator) do
@@ -25,10 +26,14 @@ module RadiantDrafts
 
     def drafts_history_only(tabs)
       tabs.reject { _1.name == "Changes" }.map do |tab|
-        next tab unless tab.name == "Settings"
-
-        tab.dup.tap { |settings| settings.add_item(I18n.t("radiant_drafts.settings.history"), "/admin/changes/settings") }
+        case tab.name
+        when "Settings" then with_item(tab, "settings.history", "/admin/changes/settings")
+        when "Content" then with_item(tab, "deleted.title", "/admin/changes/deleted")
+        else tab
+        end
       end
     end
+
+    def with_item(tab, words, address) = tab.dup.tap { _1.add_item(I18n.t("radiant_drafts.#{words}"), address) }
   end
 end

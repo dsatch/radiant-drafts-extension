@@ -41,6 +41,13 @@ module RadiantDrafts
       catch_up(kind, id) unless new
     end
 
+    # Something new. Some databases can give it the number of a page that was
+    # deleted, whose versions aren't its own.
+    def begin(kind, record)
+      SavedVersion.about(record).delete_all unless Current.source&.how == "restored"
+      note(kind, record.id, new: true)
+    end
+
     def noted = Current.noted ||= {}
 
     def whoever
@@ -66,6 +73,7 @@ module RadiantDrafts
         record = kind.constantize.lock.find_by(id: id) or next
         forget_old(record) if add(record, Snapshot.of(record), SavedVersion.about(record).newest.first, source)
       end
+      DeletedPage.forget_old
     rescue StandardError => error
       Rails.logger.error("Keeping a version of #{kind} #{id}: #{error.class}: #{error.message}")
     end
@@ -116,8 +124,10 @@ module RadiantDrafts
         before_save { History.note(kind, id) if persisted? && has_changes_to_save? }
         # Before Rails saves a new page's parts, which would say it was there
         # already.
-        set_callback(:create, :after, -> { History.note(kind, id, new: true) })
-        after_destroy { SavedVersion.about(self).delete_all }
+        set_callback(:create, :after, -> { History.begin(kind, self) })
+        # A deleted page's versions stay for as long as it can be brought back.
+        before_destroy(prepend: true) { DeletedPage.keep(self) } if self <= ::Page
+        after_destroy { SavedVersion.about(self).delete_all unless is_a?(::Page) && DeletedPage.exists?(page_id: id) }
       end
     end
 

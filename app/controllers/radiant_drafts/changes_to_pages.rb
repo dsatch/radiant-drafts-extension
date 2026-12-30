@@ -54,6 +54,14 @@ module RadiantDrafts
       flash[:notice] = t("radiant_drafts.said.began_as_draft") if model.persisted?
     end
 
+    # Radiant asks whether to remove it permanently.
+    def remove
+      if History.on? && History.months.positive?
+        flash.now[:notice] = t("radiant_drafts.deleted.can_come_back", months: t("radiant_drafts.deleted.months", count: History.months))
+      end
+      super
+    end
+
     private
 
     # Whether this page can only be changed by asking.

@@ -66,6 +66,11 @@ nothing changes until it's saved, or sent for approval by somebody who has to as
 Administrators can delete a version, or all of a page's history. Layouts, snippets,
 stylesheets and scripts have the same.
 
+**Deleted pages.** A page that's deleted is kept for three months, with those below it.
+Administrators can bring it back from **Changes → Deleted pages**, as a draft, in its
+place and with its files, reader groups and history. Its changes, and its related pages
+from the relations extension, don't come back.
+
 ## Who can approve
 
 Administrators, and anybody an administrator ticks **Can approve changes** for on
@@ -191,9 +196,8 @@ can't run, as it has words in it that nobody has approved yet.
 in codes is found as well. It looks for what's known, so it can't find everything.
 
 History is kept by callbacks on layouts, snippets and pages, and on a page's parts,
-fields and files. Stylesheets and scripts are pages. What was
-written to the database without them is noticed at the next save, and kept as a
-version of its own. Versions are compressed. Each is kept until it's been out of
+fields and files. Stylesheets and scripts are pages. What was written to the database
+without them is noticed at the next save, and kept as a version of its own. Versions are compressed. Each is kept until it's been out of
 date for three months, and after that only the last ten are. Both numbers are
 under **Changes → Settings**, and so is turning approval off. The settings are then
 under **Settings → History**.

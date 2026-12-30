@@ -73,6 +73,8 @@ module DraftsTests
     RadiantDrafts::Change.create!(subject: page.class.find(page.id), author: by, author_name: by.name, base: base, wanted: wanted, state: state, sent_at: (Time.current if state == "waiting"))
   end
 
+  def delete_page(page) = Page.find(page.id).destroy!
+
   def body(page, part = "body") = Page.find(page.id).parts.find_by(name: part)&.content
 end
 ActiveSupport::TestCase.include DraftsTests

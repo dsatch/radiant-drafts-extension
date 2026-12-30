@@ -65,7 +65,7 @@ module RadiantDrafts
       deciding(user, "approved", :undo_merge, seen, choices) do |merges|
         merges.to_a.reverse_each do |change, merge|
           change.refuse(:nothing_to_undo) if merge.taken.empty? && merges.one?
-          change.made_new? ? take_away(change, merge) : change.save_to_site(merge, undone_by: user)
+          change.made_new? ? take_away(change, merge, user) : change.save_to_site(merge, undone_by: user)
           change.update!(state: "undone", undone_by_name: user.name, undone_at: Time.current)
         end
         forget_oldest
@@ -164,11 +164,11 @@ module RadiantDrafts
     end
 
     # The change is let go of first, as what belongs to a layout goes with it.
-    def take_away(change, merge)
+    def take_away(change, merge, user)
       record = change.subject
       change.refuse(:used_since) unless record && merge.live == change.after && unused?(change, record)
       change.update!(subject_id: nil, title: change.title)
-      record.destroy!
+      History.as(how: "undone", user_id: user.id, user_name: user.name) { record.destroy! }
     end
 
     # Deleting a page would take those below it as well.
