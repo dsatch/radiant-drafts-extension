@@ -6,6 +6,7 @@ module RadiantDrafts
   # about to change (note), and once all of it is in the database the page is
   # looked at as a whole (keep). A save that's taken back leaves nothing.
   module History
+    KEEPING = "drafts.keep_history".freeze
     MONTHS = "drafts.history_months".freeze
     LEAST = "drafts.history_least".freeze
 
@@ -13,6 +14,8 @@ module RadiantDrafts
     Source = Struct.new(:how, :user_id, :user_name, :approved_by_name, :change_id, keyword_init: true)
 
     module_function
+
+    def on? = Radiant::Config[KEEPING] != "false"
 
     # Every version is kept until it's been out of date for this long, and
     # then only the last few.
@@ -27,7 +30,7 @@ module RadiantDrafts
     # transaction the page is still as it was, so that's the time to see that
     # its last version is right, or begin its history.
     def note(page_id, new: false)
-      return if page_id.nil? || noted.key?(page_id)
+      return if page_id.nil? || !on? || noted.key?(page_id)
 
       noted[page_id] = Current.source || whoever
       transaction = ::Page.current_transaction
@@ -84,6 +87,26 @@ module RadiantDrafts
       times = versions.newest.pluck(:id, :created_at)
       old = times.each_cons(2).drop(least - 1).filter_map { |(_, replaced), (id, _)| id if replaced < months.months.ago }
       versions.where(id: old).delete_all if old.any?
+    end
+
+    # Takes one out, so that its words can't be read any more. What the next
+    # one changed is then from the version before this.
+    def delete(version)
+      SavedVersion.transaction do
+        after, before = version.after, version.before
+        version.destroy!
+        after.update!(altered: SavedVersion.altered(before.contents, after.contents)) if after && before
+      end
+    end
+
+    # All of a page's, and its decided changes, which have the same words.
+    # History begins again when the page is next saved.
+    def clear(page)
+      SavedVersion.transaction do
+        SavedVersion.about(page).delete_all
+        Change.decided.about(page).delete_all
+        ChangeSet.where.missing(:changes_in).delete_all
+      end
     end
 
     # In ::Page.

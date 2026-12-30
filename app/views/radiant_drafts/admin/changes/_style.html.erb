@@ -36,6 +36,9 @@
   .changes .choice { display: block; margin: 0.7em 0; cursor: pointer; }
   .changes fieldset ul { list-style: disc; padding-left: 1.4em; }
   .changes textarea { width: 100%; max-width: 45em; box-sizing: border-box; display: block; margin: 0.4em 0; }
+  .changes .tick { display: inline-block; margin-right: 1.2em; cursor: pointer; }
+  .changes hr { border: 0; border-top: 1px solid #ddd; margin: 2em 0 1em; }
+  .changes:has(#approvals:not(:checked)) .approvals { display: none; }
   .changes .one { border-top: 2px solid #999; margin-top: 1.5em; }
   .changes .one h2 .soft { font-weight: normal; }
 </style>

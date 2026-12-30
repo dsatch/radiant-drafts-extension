@@ -13,6 +13,10 @@ module RadiantDrafts
   KEEP = "drafts.keep_changes".freeze
   MOST_WAITING = "drafts.assistant_most_waiting".freeze
 
+  # Whether changes can wait for approval at all. A site can have pages'
+  # histories without it.
+  APPROVALS = "drafts.approvals".freeze
+
   module_function
 
   # Somebody who can approve changes: an administrator, or a user one has
@@ -33,7 +37,7 @@ module RadiantDrafts
 
   # Whether somebody has to send their changes for approval.
   def asks?(user)
-    return false if user.nil? || approver?(user)
+    return false if user.nil? || !approvals? || approver?(user)
 
     who_asks == "everybody" || (who_asks == "limited" && !user.designer?)
   end
@@ -51,6 +55,7 @@ module RadiantDrafts
   def zone = Radiant::Config["local.timezone"].presence&.then { ActiveSupport::TimeZone[_1]&.name } || Time.zone_default&.name || "UTC"
 
   def who_asks = CHOICES.find { _1 == Radiant::Config[WHO_ASKS] } || CHOICES.first
+  def approvals? = Radiant::Config[APPROVALS] != "false"
   def emails? = Radiant::Config[EMAILS] != "false"
   def keep = [Radiant::Config[KEEP].presence&.to_i || 10, 1].max
 

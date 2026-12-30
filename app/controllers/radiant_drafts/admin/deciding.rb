@@ -9,6 +9,7 @@ module RadiantDrafts
       include ClosedOff
 
       included do
+        before_action :need_approvals
         before_action :not_kept
         before_action :put_due_changes_live
         before_action :find_item
@@ -78,6 +79,10 @@ module RadiantDrafts
       end
 
       private
+
+      def need_approvals
+        redirect_to admin_pages_path, status: :see_other, flash: { error: t("radiant_drafts.refused.off") } unless RadiantDrafts.approvals?
+      end
 
       def require_approver = (head(:forbidden) unless RadiantDrafts.can_decide?(current_user, @item))
       def undoing? = action_name == "undo"

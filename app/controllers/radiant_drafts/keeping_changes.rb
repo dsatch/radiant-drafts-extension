@@ -20,6 +20,8 @@ module RadiantDrafts
     def drafts_base = @drafts_base ||= params[:drafts_base] || RadiantDrafts.sign(Snapshot.of(drafts_live))
 
     def find_change(id)
+      raise ActiveRecord::RecordNotFound unless RadiantDrafts.approvals?
+
       change = Change.visible_to(current_user).find_by!(id: id, kind: Change.kind_of(model), subject_id: model.id)
       raise ActiveRecord::RecordNotFound unless change.editable_by?(current_user)
 
@@ -48,6 +50,7 @@ module RadiantDrafts
       @drafts_change = find_change(params[:drafts_change]) if params[:drafts_change].present?
       base = RadiantDrafts.signed(params[:drafts_base]) or return refuse_change("lost_base")
       model.assign_attributes(SentPage.new(params[model_symbol], model, base).attributes)
+      return refuse_change("off") unless RadiantDrafts.approvals? # turned off since the form was opened
       raise ActiveRecord::RecordInvalid, model unless model.valid?
 
       live, wanted = drafts_live, Snapshot.of(model)

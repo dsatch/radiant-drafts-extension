@@ -1,5 +1,7 @@
+<% if RadiantDrafts.approvals? %>
 <p>
   <%= hidden_field_tag "user[approves_changes]", "0", id: nil %>
   <%= check_box_tag "user[approves_changes]", "1", @user.approves_changes?, id: "user_approves_changes", class: "checkbox" %>
   <%= label_tag "user_approves_changes", t("radiant_drafts.approves_changes"), class: "checkbox" %>
 </p>
+<% end %>

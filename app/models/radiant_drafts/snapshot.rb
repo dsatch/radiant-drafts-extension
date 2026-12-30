@@ -111,6 +111,8 @@ module RadiantDrafts
     def set_record(page, key, contents)
       kind = key[/\A[^:]+/]
       record = records(page, kind)[key]
+      # An extension that added to a page's parts may have been taken off.
+      contents &&= contents.slice(*page.public_send(RECORDS.fetch(kind)).klass.column_names)
       if contents.nil?
         record&.mark_for_destruction
       elsif record

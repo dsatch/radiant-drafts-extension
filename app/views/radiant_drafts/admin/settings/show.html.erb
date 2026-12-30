@@ -1,11 +1,29 @@
 <% words = "radiant_drafts.settings" %>
-<% @page_title = t("#{words}.title") + " - " + default_page_title %>
+<% title = t("#{words}.#{RadiantDrafts.approvals? ? 'title' : 'history'}") %>
+<% @page_title = title + " - " + default_page_title %>
 <%= render "radiant_drafts/admin/changes/style" %>
 
 <div class="changes">
-  <h1><%= t("#{words}.title") %></h1>
+  <h1><%= title %></h1>
 
   <%= form_with url: admin_change_settings_path, method: :patch, id: "change_settings" do %>
+    <fieldset>
+      <legend><%= t("#{words}.history") %></legend>
+      <%= hidden_field_tag :keep_history, "0", id: nil %>
+      <label class="choice"><%= check_box_tag :keep_history, "1", @history[:on] %> <%= t("#{words}.keep_history") %></label>
+      <p><%= label_tag :months, t("#{words}.months") %> <%= number_field_tag :months, @history[:months], min: 0, max: 999, class: "textbox", style: "width: 5em" %></p>
+      <p><%= label_tag :least, t("#{words}.least") %> <%= number_field_tag :least, @history[:least], min: 1, max: 999, class: "textbox", style: "width: 5em" %></p>
+      <p class="soft"><%= t("#{words}.history_about") %></p>
+    </fieldset>
+
+    <fieldset>
+      <legend><%= t("#{words}.approval") %></legend>
+      <%= hidden_field_tag :approvals, "0", id: nil %>
+      <label class="choice"><%= check_box_tag :approvals, "1", @approvals %> <%= t("#{words}.approvals") %></label>
+      <p class="soft"><%= t("#{words}.approvals_about") %></p>
+    </fieldset>
+
+    <div class="approvals">
     <fieldset>
       <legend><%= t("#{words}.who") %></legend>
       <p><%= t("#{words}.who_about") %></p>
@@ -45,6 +63,8 @@
         <p class="soft"><%= t("#{words}.assistants_email") %></p>
       </fieldset>
     <% end %>
+
+    </div>
 
     <p><%= button_tag t("#{words}.save"), type: "submit", class: "button" %></p>
   <% end %>

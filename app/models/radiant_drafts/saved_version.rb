@@ -35,6 +35,7 @@ module RadiantDrafts
     def made_new? = altered.nil? && !began?
 
     def before = self.class.where(kind: kind, subject_id: subject_id, id: ...id).newest.first
+    def after = self.class.where(kind: kind, subject_id: subject_id, id: (id + 1)..).order(:id).first
     def change = change_id && Change.find_by(id: change_id)
 
     # What this save did. None for the earliest that's kept, unless the page
@@ -53,6 +54,26 @@ module RadiantDrafts
 
     # What has happened to the page since.
     def since(page) = self.class.between(contents, Snapshot.of(page))
+
+    # The page's words, more or less. The rest of what a version has, such as
+    # its address and status, changes more than what people read.
+    def self.words?(key) = !Snapshot.detail?(key) || %w[title breadcrumb files].include?(key)
+
+    # What the page could have back, by its key. Not a layout, type or files
+    # that aren't there any more.
+    def can_put_back(page)
+      since(page).changed.select do |key|
+        case key
+        when "layout_id" then contents[key].nil? || ::Layout.exists?(contents[key])
+        when "class_name" then ::Page.is_descendant_class_name?(contents[key])
+        when Snapshot::FILES then contents[key].blank? || RadiantClipped::Asset.exists?(id: contents[key])
+        else true
+        end
+      end
+    end
+
+    # The one on the page now, which there's no sense in deleting.
+    def on_the_page?(page) = self.class.about(page).newest.pick(:id) == id && since(page).changed.empty?
 
     # Two Snapshots as a comparison, where nothing has to be chosen.
     def self.between(old, new)

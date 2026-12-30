@@ -8,7 +8,8 @@ this extension their forms have two more buttons, **Save for later** and **Send
 for approval**. They keep what you've changed apart, so the site stays as it is
 until somebody approves it.
 
-Asking can be a choice, or something people have to do.
+Asking can be a choice, or something people have to do. Or a site can turn approval
+off, and have only the history of each page.
 
 The [manual](docs/manual.md) is for the people who use it.
 
@@ -60,7 +61,9 @@ used since.
 **A page's history.** Every save of a page is kept as a version, whoever or whatever
 saves it, with who it was and what changed. The page's form links to the list. Each
 version can be compared with the one before or with the page now, and previewed.
-There's no way to go back to a version yet, other than copying from it.
+Any of it can be put back: the page's form opens filled in with what was ticked, and
+nothing changes until it's saved, or sent for approval by somebody who has to ask.
+Administrators can delete a version, or all of a page's history.
 
 ## Who can approve
 
@@ -189,7 +192,9 @@ in codes is found as well. It looks for what's known, so it can't find everythin
 A page's history is kept by callbacks on the page, its parts, fields and files. What
 was written to the database without them is noticed at the next save, and kept as a
 version of its own. Versions are compressed. Each is kept until it's been out of
-date for three months, and after that only the page's last ten are.
+date for three months, and after that only the page's last ten are. Both numbers are
+under **Changes → Settings**, and so is turning approval off. The settings are then
+under **Settings → Page history**.
 
 Texts too long to compare word by word are shown whole, before and after.
 

@@ -131,11 +131,24 @@ Press **Look** to see one:
 
 Looking at a version changes nothing.
 
+**To go back to a version,** or put back some of it:
+
+1. Press **Look**, then **Compare with the page now**.
+2. Under **Put back**, tick what you'd like. The page's words are ticked to begin with. Its address, status, type, layout and date aren't, as changing those does more.
+3. Press **Open in the editor**. The page's usual form opens, filled in with what you ticked.
+4. Check it, change anything you like, then save. Until then nothing on the page has changed. If you have to ask, send it for approval instead.
+
+Going back is a save like any other, so you can go back from that too.
+
+A layout, page type or file that has been deleted from the site can't be put back.
+
 Everybody who can edit a page can see its history. Words that were taken off the page are still there to read.
 
 A page's history doesn't include who can see the page, or where it is on the site. A page made before the site kept histories begins one when it's next saved, and how it was before that save is kept as well.
 
-Every version is kept until it's been out of date for three months. After that, only the page's last ten are kept.
+Every version is kept until it's been out of date for three months. After that, only the page's last ten are kept. An administrator can change both.
+
+**If something should never have been on a page,** such as somebody's phone number, take it off the page first. Then an administrator can open each version that has it and press **Delete this version**. Or they can press **Delete all of this page's history** below the list, which also deletes changes to the page that were approved or turned down, as those have the same words. Neither can be brought back.
 
 # Part two: approving changes
 
@@ -219,6 +232,10 @@ The preview leaves out pictures from other sites, so it can look different from 
 ## 17. Setting it up
 
 Open **Changes → Settings**.
+
+**Page history** says whether to keep a version of each page every time it's saved, for how many months to keep all of them, and how many to keep for each page after that. It's on to begin with.
+
+**Let changes wait for approval** is on to begin with. Turn it off for a site that only needs page history. There's then no **Changes** tab, pages have only Radiant's own buttons, and these settings are under **Settings → Page history**. You can't turn it off while changes are waiting to be decided or to go live. Changes that people saved for later are kept, and are there again if you turn it back on.
 
 **Who has to ask** is one of:
 

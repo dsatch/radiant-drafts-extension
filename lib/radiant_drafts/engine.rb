@@ -29,8 +29,9 @@ module RadiantDrafts
           resources :change_sets, path: "changes/sets", controller: "sets", only: %i[create show update destroy] do
             member(&deciding)
           end
-          resources :page_history, path: "pages/:page_id/history", controller: "history", only: %i[index show] do
+          resources :page_history, path: "pages/:page_id/history", controller: "history", only: %i[index show destroy] do
             get :preview, on: :member
+            delete "/", action: :clear, as: :clear, on: :collection
           end
           resources :changes, only: %i[index show destroy] do
             member(&deciding)
@@ -44,7 +45,7 @@ module RadiantDrafts
     ADMIN_REGIONS = [
       [:page, :form_bottom, "#{VIEWS}/history/link", { after: "edit_timestamp" }],
       *%i[page layout snippet styles].flat_map do |screen| # scripts share the stylesheets'
-        [[screen, :form_top, "#{VIEWS}/forms/notices", {}], [screen, :form_bottom, "#{VIEWS}/forms/buttons", { after: "edit_buttons" }]]
+        [*([[screen, :form_top, "#{VIEWS}/history/going_back", {}]] if screen == :page), [screen, :form_top, "#{VIEWS}/forms/notices", {}], [screen, :form_bottom, "#{VIEWS}/forms/buttons", { after: "edit_buttons" }]]
       end,
       [:user, :form, "#{VIEWS}/users/approves_changes", { after: "edit_roles" }]
     ].freeze
@@ -59,7 +60,10 @@ module RadiantDrafts
       ::Admin::UsersController.prepend(ApprovalTick) unless ::Admin::UsersController < ApprovalTick
       ::ApplicationController.prepend(Asking) unless ::ApplicationController < Asking
       ::ApplicationHelper.prepend(TabCount) unless ::ApplicationHelper < TabCount
-      Suggestions.register if defined?(::RadiantAssistant)
+      if defined?(::RadiantAssistant)
+        Suggestions.register
+        ::RadiantAssistant.singleton_class.prepend(Suggestions::Allowed) unless ::RadiantAssistant.singleton_class < Suggestions::Allowed
+      end
       Engine.guard
       Engine.keep_history
       Engine.define_settings
@@ -94,7 +98,11 @@ module RadiantDrafts
 
     # What the settings are for, for screens that list them.
     def self.define_settings(definitions = ::Radiant::Config.definitions)
-      { WHO_ASKS => "Who has to send changes for approval: nobody, limited (people who are neither administrators nor designers) or everybody (who can't approve)",
+      { APPROVALS => "Lets changes wait for approval",
+        History::KEEPING => "Keeps a version of each page every time it's saved",
+        History::MONTHS => "How many months every version of a page is kept after it's replaced",
+        History::LEAST => "How many of each page's versions are kept after that",
+        WHO_ASKS => "Who has to send changes for approval: nobody, limited (people who are neither administrators nor designers) or everybody (who can't approve)",
         EMAILS => "Emails people who can approve when a change is sent, and its author when it's decided",
         KEEP => "How many decided changes to keep for each page",
         MOST_WAITING => "How many changes each assistant can have waiting at once" }.each do |key, notes|

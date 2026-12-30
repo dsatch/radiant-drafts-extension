@@ -21,8 +21,28 @@
       <p id="nothing"><%= t("#{words}.#{@since ? 'same' : @merge ? 'did_nothing' : 'earliest'}") %></p>
     <% end %>
   </div>
+  <% if @can_put_back.any? %>
+    <%= form_with url: edit_admin_page_path(@page), method: :get, id: "put_back", data: { turbo: false } do %>
+      <%= hidden_field_tag :version, @version.id, id: nil %>
+      <h2><%= t("#{words}.put_back") %></h2>
+      <p>
+        <% @can_put_back.each do |key| %>
+          <label class="tick"><%= check_box_tag "items[]", key, RadiantDrafts::SavedVersion.words?(key), id: nil %> <%= history_label(key) %><%= " #{t("#{words}.takes_off")}" if @merge.was(key).nil? && !RadiantDrafts::Snapshot.detail?(key) %></label>
+        <% end %>
+      </p>
+      <% unless @can_put_back.all? { RadiantDrafts::SavedVersion.words?(_1) } %><p class="soft"><%= t("#{words}.not_ticked") %></p><% end %>
+      <p><%= button_tag t("#{words}.open"), type: "submit", name: nil, class: "button" %> <span class="soft"><%= t("#{words}.open_help") %></span></p>
+    <% end %>
+  <% elsif !@since && @version.since(@page).changed.any? %>
+    <p class="soft" id="to_go_back"><%= t("#{words}.to_go_back") %></p>
+  <% end %>
   <div class="preview">
     <iframe sandbox="allow-same-origin" loading="lazy" src="<%= preview_admin_page_history_path(@page, @version) %>" title="<%= t("radiant_drafts.preview_of", title: @page.title) %>"></iframe>
     <p class="soft"><%= t("#{words}.preview_help") %> <%= t("radiant_drafts.preview_help") %></p>
   </div>
+  <% if current_user.admin? && !@version.on_the_page?(@page) %>
+    <hr>
+    <%= button_to t("#{words}.delete"), admin_page_history_path(@page, @version), method: :delete, class: "button", form: { id: "delete_version", onsubmit: "return confirm(#{t("#{words}.confirm_delete").to_json})" } %>
+    <% if RadiantDrafts::Change.decided.about(@page).exists? %><p class="soft"><%= t("#{words}.changes_too") %></p><% end %>
+  <% end %>
 </div>

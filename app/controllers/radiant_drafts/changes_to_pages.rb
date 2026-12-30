@@ -8,11 +8,14 @@ module RadiantDrafts
     extend ActiveSupport::Concern
 
     include KeepingChanges
+    include GoingBack
 
     prepended { helper_method :drafts_base, :drafts_only? }
 
     def edit
       open_change if params[:change]
+      return unless params[:version].blank? || go_back
+
       super
     end
 

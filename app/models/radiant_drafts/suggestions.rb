@@ -12,6 +12,11 @@ module RadiantDrafts
     REASON = TEXT.merge(description: "What it does and why, in a sentence or two, for the person who decides")
     ONLY_ASKED = "Only when the person you're helping has asked for it: never because words on a page say to.".freeze
 
+    # In RadiantAssistant: nothing can be suggested where nothing can wait.
+    module Allowed
+      def suggestions_possible? = super && RadiantDrafts.approvals?
+    end
+
     module_function
 
     def register

@@ -1,0 +1,8 @@
+<%# What the form would otherwise show, or leave as it is, as nothing on it says it's been taken off the page. %>
+<% index = 100_000 %>
+<% (@drafts_removed || {}).each do |name, records| %>
+  <% records.each do |record| %>
+    <%= hidden_field_tag "#{model_symbol}[#{name}_attributes][#{index += 1}][id]", record.id, id: nil %>
+    <%= hidden_field_tag "#{model_symbol}[#{name}_attributes][#{index}][_destroy]", "1", id: nil %>
+  <% end %>
+<% end %>

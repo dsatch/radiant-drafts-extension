@@ -1,0 +1,10 @@
+<% if @drafts_version %>
+  <% words = "radiant_drafts.history" %>
+  <%= render "radiant_drafts/admin/forms/notice_style" %>
+  <%= render "radiant_drafts/admin/forms/removed" %>
+  <div class="drafts-notice" id="going_back">
+    <strong><%= t("#{words}.filled_in", time: drafts_when(@drafts_version.created_at), items: @drafts_back.map { history_label(_1) }.to_sentence) %></strong>
+    <%= t("#{words}.not_yet#{'_asking' if drafts_only?}") %>
+    <%= link_to t("#{words}.leave"), edit_admin_page_path(@page) %>
+  </div>
+<% end %>

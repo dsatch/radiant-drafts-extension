@@ -1,4 +1,4 @@
-<% if @page&.persisted? && !RadiantDrafts::Snapshot.sheet?(@page) %>
+<% if RadiantDrafts::History.on? && @page&.persisted? && !RadiantDrafts::Snapshot.sheet?(@page) %>
   <% versions = RadiantDrafts::SavedVersion.about(@page) %>
   <% last = versions.listed.first %>
   <% if last&.user_name %><%# in place of Radiant's own line, which can't say who %>

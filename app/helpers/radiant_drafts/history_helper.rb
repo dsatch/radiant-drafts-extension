@@ -13,6 +13,7 @@ module RadiantDrafts
     def history_altered(version)
       return t("radiant_drafts.history.made") if version.made_new?
       return "" if version.altered.nil?
+      return t("radiant_drafts.history.no_difference") if version.altered.empty?
 
       names = version.altered.map { history_label(_1) }
       return names.to_sentence if names.size <= 4

@@ -1,5 +1,5 @@
 <% page = controller.is_a?(RadiantDrafts::ChangesToPages) %>
-<% if controller.is_a?(RadiantDrafts::KeepingChanges) && (model.persisted? || !page || @drafts_change) %>
+<% if RadiantDrafts.approvals? && controller.is_a?(RadiantDrafts::KeepingChanges) && (model.persisted? || !page || @drafts_change) %>
   <% words = "radiant_drafts.form" %>
   <% own = @drafts_change.nil? || @drafts_change.by?(current_user) %>
   <div class="buttons drafts" id="drafts_buttons" style="clear: left; padding-top: 0.5em; padding-bottom: 1em">

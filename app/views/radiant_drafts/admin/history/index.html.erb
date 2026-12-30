@@ -35,4 +35,9 @@
     <%= will_paginate @versions, previous_label: t("radiant_drafts.newer"), next_label: t("radiant_drafts.older") %>
   <% end %>
   <p class="soft"><%= t("#{words}.not_included") %></p>
+  <% if current_user.admin? && @newest %>
+    <% decided = RadiantDrafts::Change.decided.about(@page).count %>
+    <%= button_to t("#{words}.clear"), clear_admin_page_history_index_path(@page), method: :delete, class: "button",
+                  form: { id: "clear_history", onsubmit: "return confirm(#{[t("#{words}.confirm_clear"), (t("#{words}.confirm_clear_changes", count: decided) if decided.positive?), t("#{words}.for_good")].compact.join(" ").to_json})" } %>
+  <% end %>
 </div>
