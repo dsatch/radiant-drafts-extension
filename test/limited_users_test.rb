@@ -26,6 +26,18 @@ class LimitedUsersTest < ActionDispatch::IntegrationTest
     assert_equal ["title"], newest.merge.changed
   end
 
+  test "a part that only administrators and designers can change isn't in their change" do
+    @north.parts.create!(name: "sidebar", content: "Officers", admins_only: true)
+    sign_in @lee
+    fields = form("/admin/pages/#{@north.id}/edit")
+    assert_empty fields.values.grep("Officers")
+    send_form @north, fields.merge(part_field(fields, "body") => "Meet there. <r:title />"), drafts: "send"
+    assert_equal ["part:body"], newest.merge.changed
+    send_form @north, fields.merge("page[parts_attributes][9][id]" => @north.parts.find_by!(name: "sidebar").id, "page[parts_attributes][9][content]" => "Mine"), drafts: "send"
+    assert_response :unprocessable_entity
+    assert_equal 1, RadiantDrafts::Change.count
+  end
+
   test "no Radius tags in a change" do
     sign_in @lee
     fields = form("/admin/pages/#{@north.id}/edit")

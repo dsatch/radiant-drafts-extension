@@ -40,6 +40,29 @@ class ApproversTest < ActionDispatch::IntegrationTest
     assert_equal %w[One Two], [@walk.reload.title, body(@walk)]
   end
 
+  test "nor a change to a part that only administrators and designers can change, or undoing one" do
+    group = RadiantReader::Group.create!(name: "North")
+    lee = user("lee", approves_changes: true)
+    RadiantReader::Reader.for_user(lee).groups << group
+    north = page("North", parent: @home, body: "Meet here.", sidebar: "Officers").tap { _1.update!(owning_group: group) }
+    north.parts.find_by!(name: "sidebar").update!(admins_only: true)
+    made = change(north, by: @dana, sidebar: "New officers")
+    made.update!(wanted: made.wanted.deep_merge("part:sidebar" => { "admins_only" => true }))
+    sign_in lee
+    approve made
+    assert_equal ["Officers", "waiting"], [body(north, "sidebar"), made.reload.state]
+    sign_in @admin
+    approve made
+    assert_equal ["New officers", "approved"], [body(north, "sidebar"), made.reload.state]
+    sign_in lee
+    put "/admin/changes/#{made.id}/put_back", params: { seen: made.undo_merge.fingerprint }
+    put "/admin/changes/#{made.id}/undo", params: { seen: made.undo_merge.fingerprint }
+    assert_equal ["New officers", "approved"], [body(north, "sidebar"), made.reload.state]
+    other = change(north, by: @dana, body: "Meet there.")
+    approve other
+    assert_equal ["Meet there.", "New officers"], [body(north), body(north, "sidebar")]
+  end
+
   test "somebody limited to their group's pages approves only those, and nothing they couldn't do" do
     group = RadiantReader::Group.create!(name: "North")
     lee = user("lee", approves_changes: true)

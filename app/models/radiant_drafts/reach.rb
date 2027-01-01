@@ -10,7 +10,7 @@ module RadiantDrafts
       @live, @result = merge.live, merge.result
     end
 
-    def allowed? = @user.admin? || (!access_fields? && !(RadiantDrafts.limited?(@user) && tags?))
+    def allowed? = @user.admin? || (!access_fields? && !(RadiantDrafts.limited?(@user) && (tags? || locked?)))
 
     private
 
@@ -21,6 +21,9 @@ module RadiantDrafts
     end
 
     def tags? = @merge.taken.any? { |key| key.start_with?("part:") && tags(@live[key]) != tags(@result[key]) }
+    # Parts only administrators and designers can change, in the page
+    # permissions extension.
+    def locked? = @merge.taken.any? { |key| key.start_with?("part:") && [@live[key], @result[key]].any? { _1&.fetch("admins_only", nil) } }
     def tags(part) = part ? part["content"].to_s.gsub(TAGS).to_a : []
   end
 end

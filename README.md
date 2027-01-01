@@ -77,7 +77,8 @@ Administrators, and anybody an administrator ticks **Can approve changes** for o
 their user page. They never have to ask, and can approve their own changes.
 
 Somebody ticked who is limited to their group's pages can only approve changes to
-those, and not ones that add or alter Radius tags. With the membership manager,
+those, and not ones that add or alter Radius tags, or that change a part only
+administrators and designers can change. With the membership manager,
 only administrators can approve a change to the fields that say who a group's
 admins are.
 
